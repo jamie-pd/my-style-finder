@@ -1,0 +1,2882 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>핏미 — FitMe</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --black: #0f0f0f;
+      --white: #fafaf8;
+      --gray-50: #f7f7f5;
+      --gray-100: #efefed;
+      --gray-200: #dededc;
+      --gray-400: #aaaaaa;
+      --gray-600: #777777;
+      --gray-800: #333333;
+      --accent: #0f0f0f;
+      --font-serif: 'Pretendard', -apple-system, sans-serif;
+      --font-sans: 'Pretendard', -apple-system, sans-serif;
+      --radius-sm: 0px;
+      --radius-md: 2px;
+      --transition: 0.22s ease;
+    }
+    html { font-size: 16px; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--white);
+      color: var(--black);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--white);
+      border-bottom: 0.5px solid var(--gray-200);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; height: 52px;
+    }
+    .nav-logo {
+      font-family: 'Pretendard', sans-serif;
+      font-size: 15px; font-weight: 700; letter-spacing: -0.01em;
+      color: var(--black); text-decoration: none;
+    }
+    .nav-right { display: flex; align-items: center; gap: 1.5rem; }
+    .nav-link {
+      font-size: 11px; letter-spacing: 0.1em; color: var(--gray-600);
+      text-decoration: none; cursor: pointer; transition: color var(--transition);
+    }
+    .nav-link:hover { color: var(--black); }
+
+    /* ── PROGRESS ── */
+    .progress-bar {
+      background: var(--white);
+      border-bottom: 0.5px solid var(--gray-100);
+      padding: 0 2rem;
+    }
+    .progress-inner {
+      max-width: 640px; margin: 0 auto;
+      display: flex; align-items: center; height: 52px;
+    }
+    .step-item {
+      display: flex; align-items: center; gap: 8px; flex: 1;
+      position: relative;
+    }
+    .step-item:not(:last-child)::after {
+      content: ''; position: absolute; left: calc(18px + 8px); top: 50%;
+      width: calc(100% - 18px - 16px); height: 0.5px;
+      background: var(--gray-200); transform: translateY(-50%);
+    }
+    .step-num {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 0.5px solid var(--gray-400);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; color: var(--gray-400);
+      transition: all var(--transition); flex-shrink: 0; z-index: 1;
+      background: var(--white);
+    }
+    .step-num.active { background: var(--black); border-color: var(--black); color: var(--white); }
+    .step-num.done { background: var(--black); border-color: var(--black); color: var(--white); font-size: 9px; }
+    .step-label { font-size: 11px; letter-spacing: 0.06em; color: var(--gray-400); transition: color var(--transition); white-space: nowrap; }
+    .step-label.active { color: var(--black); }
+
+    /* ── MAIN ── */
+    main { max-width: 640px; margin: 0 auto; padding: 2.5rem 2rem 4rem; }
+
+    /* ── SECTION HEADERS ── */
+    .serif-title { font-family: 'Pretendard', sans-serif; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; color: var(--black); margin-bottom: 0.3rem; line-height: 1.3; }
+    .sub-text { font-size: 12px; letter-spacing: 0.06em; color: var(--gray-600); margin-bottom: 2rem; }
+    .eyebrow { font-size: 10px; letter-spacing: 0.18em; color: var(--gray-400); margin-bottom: 0.75rem; text-transform: uppercase; }
+
+    /* ── STEP 1 ── */
+    .section { display: none; }
+    .section.visible { display: block; }
+
+    .age-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 2.5rem; }
+    .age-pill {
+      padding: 8px 22px; border: 0.5px solid var(--gray-300, #ccc);
+      font-family: var(--font-sans); font-size: 12px; letter-spacing: 0.08em;
+      color: var(--gray-600); cursor: pointer; background: transparent;
+      transition: all var(--transition);
+    }
+    .age-pill:hover { border-color: var(--black); color: var(--black); }
+    .age-pill.selected { background: var(--black); border-color: var(--black); color: var(--white); }
+
+    .body-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 2.5rem; }
+    @media (max-width: 520px) { .body-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 360px) { .body-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .body-card {
+      border: 0.5px solid var(--gray-200); padding: 1.25rem 0.5rem 1rem;
+      text-align: center; cursor: pointer; background: var(--white);
+      transition: all var(--transition);
+    }
+    .body-card:hover { border-color: var(--gray-800); }
+    .body-card.selected { border-color: var(--black); border-width: 1px; }
+    .body-svg { width: 44px; height: 60px; margin: 0 auto 10px; display: block; }
+    .body-kibbe-tag { font-size:9px;font-weight:600;padding:3px 8px;border-radius:20px;margin-bottom:8px;letter-spacing:0.04em;display:inline-block; }
+    .body-name { font-size:12px; letter-spacing:-0.01em; color:var(--black); margin-bottom:2px; font-weight:700; }
+    .body-alias { font-size:9px; color:var(--gray-400); margin-bottom:5px; }
+    .body-desc { font-size:11px; color:var(--gray-600); line-height:1.65; text-align:left; }
+
+    /* ── BUTTONS ── */
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 32px; background: var(--black); color: var(--white);
+      border: none; font-family: var(--font-sans);
+      font-size: 11px; letter-spacing: 0.14em; cursor: pointer;
+      transition: opacity var(--transition);
+    }
+    .btn-primary:disabled { opacity: 0.25; cursor: not-allowed; }
+    .btn-primary:not(:disabled):hover { opacity: 0.8; }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 12px 22px; background: transparent; color: var(--gray-600);
+      border: 0.5px solid var(--gray-300, #ccc); font-family: var(--font-sans);
+      font-size: 11px; letter-spacing: 0.1em; cursor: pointer;
+      transition: all var(--transition); margin-right: 8px;
+    }
+    .btn-ghost:hover { border-color: var(--black); color: var(--black); }
+
+    /* ── STEP 2 ── */
+    .result-band {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1.25rem 1.5rem; background: var(--gray-50);
+      border: 0.5px solid var(--gray-200); margin-bottom: 2rem;
+    }
+    .rb-label { font-size: 10px; letter-spacing: 0.12em; color: var(--gray-400); margin-bottom: 4px; }
+    .rb-val { font-family: var(--font-serif); font-size: 18px; font-weight: 300; color: var(--black); }
+    .rb-tag {
+      margin-left: auto; font-size: 10px; letter-spacing: 0.12em;
+      padding: 5px 14px; border: 0.5px solid var(--gray-200); color: var(--gray-600);
+      white-space: nowrap;
+    }
+
+    .style-nav {
+      display: flex; gap: 0; border-bottom: 0.5px solid var(--gray-200);
+      margin-bottom: 1.75rem; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    .style-nav::-webkit-scrollbar { display: none; }
+    .snav-btn {
+      padding: 12px 20px; font-family: var(--font-sans);
+      font-size: 11px; letter-spacing: 0.1em; color: var(--gray-400);
+      background: transparent; border: none; border-bottom: 1.5px solid transparent;
+      cursor: pointer; transition: all var(--transition); white-space: nowrap;
+      margin-bottom: -0.5px;
+    }
+    .snav-btn:hover { color: var(--black); }
+    .snav-btn.active { color: var(--black); border-bottom-color: var(--black); }
+
+    .spanel { display: none; }
+    .spanel.visible { display: block; }
+
+    .style-desc { font-size: 13px; color: var(--gray-600); letter-spacing: 0.02em; margin-bottom: 1.5rem; line-height: 1.7; }
+
+    .tips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+    @media (max-width: 400px) { .tips-grid { grid-template-columns: 1fr; } }
+    .tip-box { padding: 1rem 1.1rem; border: 0.5px solid var(--gray-200); }
+    .tip-head { font-size: 10px; letter-spacing: 0.12em; margin-bottom: 8px; display: flex; align-items: center; gap: 5px; }
+    .tip-head.good { color: #3a6e45; }
+    .tip-head.avoid { color: #a03030; }
+    .tip-icon { font-size: 12px; }
+    .tip-list { font-size: 12px; color: var(--gray-800); line-height: 1.9; }
+
+    .keyword-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.75rem; }
+    .kw-pill { font-size: 10px; letter-spacing: 0.08em; padding: 5px 12px; border: 0.5px solid var(--gray-200); color: var(--gray-600); }
+
+    .divider { border: none; border-top: 0.5px solid var(--gray-200); margin: 1.75rem 0; }
+
+    /* ── STEP 3 ── */
+    .shop-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+    .wc-ext-link {
+      font-size: 10px; letter-spacing: 0.12em; color: var(--gray-600);
+      text-decoration: none; border: 0.5px solid var(--gray-200);
+      padding: 6px 12px; transition: all var(--transition);
+    }
+    .wc-ext-link:hover { border-color: var(--black); color: var(--black); }
+
+    .item-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 2rem; }
+    @media (max-width: 420px) { .item-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .item-card {
+      border: 0.5px solid var(--gray-200); cursor: pointer;
+      background: var(--white); transition: border-color var(--transition);
+      text-decoration: none; display: block; color: inherit;
+    }
+    .item-card:hover { border-color: var(--gray-800); }
+
+    .item-thumb {
+      width: 100%; aspect-ratio: 3/4; background: var(--gray-50);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 44px; border-bottom: 0.5px solid var(--gray-100);
+      position: relative; overflow: hidden;
+    }
+    .item-badge {
+      position: absolute; top: 8px; left: 8px;
+      font-size: 9px; letter-spacing: 0.08em; padding: 3px 7px;
+      background: var(--black); color: var(--white);
+    }
+    .item-info { padding: 10px 10px 13px; }
+    .item-brand { font-size: 9px; letter-spacing: 0.14em; color: var(--gray-400); margin-bottom: 4px; }
+    .item-name { font-size: 12px; color: var(--black); line-height: 1.4; margin-bottom: 6px; }
+    .item-price { font-size: 13px; font-weight: 400; color: var(--black); }
+
+    .wc-links-section { margin-bottom: 2rem; }
+    .wc-link-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 0; border-bottom: 0.5px solid var(--gray-100);
+      text-decoration: none; color: var(--black); cursor: pointer;
+      transition: opacity var(--transition);
+    }
+    .wc-link-row:hover { opacity: 0.6; }
+    .wc-link-label { font-size: 12px; letter-spacing: 0.06em; color: var(--black); }
+    .wc-link-arrow { font-size: 14px; color: var(--gray-400); }
+
+    .buy-row { display: flex; gap: 8px; }
+    .buy-main {
+      flex: 1; padding: 15px; background: var(--black); color: var(--white);
+      border: none; font-family: var(--font-sans);
+      font-size: 11px; letter-spacing: 0.14em; cursor: pointer;
+      transition: opacity var(--transition);
+    }
+    .buy-main:hover { opacity: 0.8; }
+    .buy-wish {
+      padding: 15px 18px; background: var(--white); color: var(--gray-600);
+      border: 0.5px solid var(--gray-200); font-family: var(--font-sans);
+      font-size: 11px; letter-spacing: 0.1em; cursor: pointer;
+      transition: all var(--transition); white-space: nowrap;
+    }
+    .buy-wish:hover { border-color: var(--black); color: var(--black); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: var(--black); color: var(--white);
+      font-size: 12px; letter-spacing: 0.06em; padding: 12px 24px;
+      transition: transform 0.3s ease; z-index: 999; pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 0.5px solid var(--gray-200); padding: 2rem;
+      text-align: center;
+    }
+    .footer-logo { font-family: var(--font-serif); font-size: 14px; letter-spacing: 0.2em; color: var(--gray-400); margin-bottom: 0.5rem; }
+    .footer-note { font-size: 10px; letter-spacing: 0.06em; color: var(--gray-400); }
+
+    /* ── MOBILE ── */
+    @media (max-width: 600px) {
+      nav { padding: 0 1rem; }
+      main { padding: 2rem 1rem 3rem; }
+      .serif-title { font-size: 22px; }
+    }
+
+    .body-detail-tag {
+      display:inline-block; margin-top:6px; font-size:10px; font-weight:500;
+      letter-spacing:0.04em; padding:3px 8px;
+      border:0.5px solid var(--gray-200); color:var(--gray-600); border-radius:20px;
+    }
+    .body-card.selected .body-detail-tag { border-color:var(--black); color:var(--black); }
+
+    /* 체형 상세 설명 */
+    .detail-header { display:flex; align-items:center; gap:12px; margin-bottom:1rem; }
+    .detail-title { font-size:16px; font-weight:700; color:var(--black); letter-spacing:-0.02em; }
+    .detail-alias { font-size:11px; color:var(--gray-400); margin-top:2px; }
+    .detail-traits { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:1rem; }
+    .trait-chip { font-size:11px; padding:4px 10px; border:0.5px solid var(--gray-200); color:var(--gray-600); border-radius:20px; }
+    .detail-checks { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .check-item { display:flex; align-items:flex-start; gap:6px; font-size:12px; color:var(--gray-800); line-height:1.5; }
+    .check-dot { width:5px; height:5px; border-radius:50%; background:var(--black); margin-top:5px; flex-shrink:0; }
+
+    /* 퀴즈 스타일 */
+    .quiz-progress { display:flex; gap:4px; margin-bottom:1.5rem; }
+    .quiz-prog-dot { flex:1; height:3px; background:var(--gray-200); border-radius:2px; transition:background 0.3s; }
+    .quiz-prog-dot.done { background:var(--black); }
+    .quiz-q { font-size:16px; font-weight:600; color:var(--black); letter-spacing:-0.02em; margin-bottom:0.4rem; }
+    .quiz-hint { font-size:12px; color:var(--gray-400); margin-bottom:1.25rem; }
+    .quiz-options { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:1.5rem; }
+    .quiz-options.three-opts .quiz-opt:last-child { grid-column: 1 / -1; }
+    .quiz-options.four-opts { grid-template-columns:1fr 1fr; }
+    @media(max-width:400px) { .quiz-options { grid-template-columns:1fr; } }
+    .quiz-opt {
+      padding:14px 16px; border:0.5px solid var(--gray-200); background:var(--white);
+      font-family:'Pretendard',sans-serif; font-size:13px; color:var(--gray-800);
+      cursor:pointer; text-align:left; line-height:1.5; transition:all 0.18s; border-radius:2px;
+    }
+    .quiz-opt:hover { border-color:var(--black); background:var(--gray-50); }
+    .quiz-opt.selected { border-color:var(--black); background:var(--black); color:var(--white); }
+    .quiz-opt-emoji { display:block; font-size:18px; margin-bottom:4px; }
+    .quiz-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      display: flex; gap: 0; z-index: 50;
+      box-shadow: 0 -1px 0 var(--gray-200);
+    }
+    .quiz-nav-back {
+      padding: 18px 24px;
+      border: none; border-right: 0.5px solid var(--gray-200);
+      background: var(--white); font-family: 'Pretendard', sans-serif;
+      font-size: 14px; color: var(--gray-600); cursor: pointer;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .quiz-nav-next {
+      flex: 1; padding: 18px;
+      border: none; background: var(--gray-200);
+      font-family: 'Pretendard', sans-serif;
+      font-size: 14px; font-weight: 600; color: var(--gray-400);
+      cursor: not-allowed; transition: all 0.2s;
+    }
+    .quiz-nav-next.active {
+      background: var(--black); color: var(--white); cursor: pointer;
+    }
+    /* 퀴즈 화면일 때 하단 여백 확보 */
+    #step1-quiz main, #step1-quiz { padding-bottom: 80px; }
+    .quiz-result-box { padding:1.25rem 1.5rem; background:var(--gray-50); border:0.5px solid var(--gray-200); margin-bottom:1.25rem; }
+    .quiz-result-label { font-size:11px; color:var(--gray-400); letter-spacing:0.06em; margin-bottom:4px; }
+    .quiz-result-body { font-size:20px; font-weight:700; color:var(--black); letter-spacing:-0.03em; margin-bottom:8px; }
+    .quiz-result-desc { font-size:12px; color:var(--gray-600); line-height:1.7; }
+    .guide-section { margin-bottom:1.25rem; }
+    .guide-label { font-size:10px;letter-spacing:0.14em;color:var(--gray-400);margin-bottom:8px;text-transform:uppercase; }
+    .guide-row { display:flex;flex-wrap:wrap;gap:6px;margin-bottom:0; }
+    .guide-chip-do { font-size:12px;padding:5px 11px;border-radius:20px;background:#f0fdf4;border:0.5px solid #86efac;color:#166534; }
+    .guide-chip-dont { font-size:12px;padding:5px 11px;border-radius:20px;background:#fef2f2;border:0.5px solid #fca5a5;color:#991b1b; }
+    .color-swatch-row { display:flex;gap:8px;align-items:center;flex-wrap:wrap; }
+    .color-swatch { width:28px;height:28px;border-radius:50%;border:0.5px solid rgba(0,0,0,0.1);flex-shrink:0; }
+    .color-swatch-label { font-size:11px;color:var(--gray-600); }
+    .formula-box { padding:12px 16px;background:var(--black);border-radius:2px; }
+    .formula-text { font-size:13px;color:var(--white);letter-spacing:0.02em;line-height:1.7; }
+    .detail-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+    @media(max-width:480px){ .detail-grid { grid-template-columns:1fr; } }
+    .detail-mini-box { padding:10px 12px;border:0.5px solid var(--gray-200);background:var(--white); }
+    .detail-mini-label { font-size:10px;letter-spacing:0.1em;color:var(--gray-400);margin-bottom:4px; }
+    .detail-mini-val { font-size:12px;color:var(--gray-800);line-height:1.6; }
+    .season-card {
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:6px; padding:20px 8px 18px;
+      border:0.5px solid var(--gray-200); background:var(--white);
+      cursor:pointer; transition:all 0.22s; font-family:'Pretendard',sans-serif;
+      position:relative; overflow:hidden;
+    }
+    .season-card::before {
+      content:''; position:absolute; inset:0;
+      opacity:0; transition:opacity 0.22s;
+    }
+    .season-card[data-season="봄"]::before   { background:linear-gradient(135deg,#fce4ec,#f8bbd0); }
+    .season-card[data-season="여름"]::before  { background:linear-gradient(135deg,#e3f2fd,#bbdefb); }
+    .season-card[data-season="가을"]::before  { background:linear-gradient(135deg,#fff3e0,#ffe0b2); }
+    .season-card[data-season="겨울"]::before  { background:linear-gradient(135deg,#e8eaf6,#c5cae9); }
+    .season-card:hover::before  { opacity:0.6; }
+    .season-card.active::before { opacity:1; }
+    .season-card:hover  { border-color:var(--gray-800); transform:translateY(-1px); box-shadow:0 4px 12px rgba(0,0,0,0.07); }
+    .season-card.active { border-color:transparent; border-width:1.5px; box-shadow:0 4px 16px rgba(0,0,0,0.1); }
+    .season-card-emoji { font-size:28px; line-height:1; position:relative; z-index:1; }
+    .season-card-name  { font-size:14px; font-weight:700; color:var(--black); letter-spacing:-0.02em; position:relative; z-index:1; }
+    .season-card-sub   { font-size:10px; color:var(--gray-400); letter-spacing:0.03em; position:relative; z-index:1; }
+    /* ── STYLE GUIDE TAB ── */
+    .scat-tab {
+      padding:8px 18px; border-radius:20px;
+      border:0.5px solid var(--gray-200); background:var(--white);
+      font-family:'Pretendard',sans-serif; font-size:13px; font-weight:500;
+      color:var(--gray-600); cursor:pointer; white-space:nowrap;
+      transition:all 0.2s; flex-shrink:0;
+    }
+    .scat-tab.active { background:var(--black); border-color:var(--black); color:var(--white); }
+
+    .scat-section { margin-bottom:2rem; }
+    .scat-section-title { font-size:16px; font-weight:700; color:var(--black); letter-spacing:-0.02em; margin-bottom:6px; }
+    .scat-section-desc { font-size:13px; color:var(--gray-600); line-height:1.7; margin-bottom:1rem; }
+    .scat-section-label { font-size:10px; letter-spacing:0.12em; color:var(--gray-400); margin-bottom:8px; }
+
+    /* 이미지 가로 스크롤 */
+    .photo-scroll { display:flex; gap:10px; overflow-x:auto; padding-bottom:8px; margin-bottom:1.25rem; -webkit-overflow-scrolling:touch; }
+    .photo-scroll::-webkit-scrollbar { display:none; }
+    .photo-item { flex-shrink:0; width:140px; }
+    .photo-img {
+      width:140px; height:180px; object-fit:cover;
+      background:var(--gray-100); display:block;
+    }
+    .photo-img-placeholder {
+      width:140px; height:180px; background:var(--gray-100);
+      display:flex; align-items:center; justify-content:center;
+      font-size:32px;
+    }
+    .photo-label { font-size:11px; color:var(--gray-600); margin-top:6px; line-height:1.4; }
+
+    /* 네이버 쇼핑 버튼 */
+    .naver-shop-btn {
+      display:inline-flex; align-items:center; gap:6px;
+      padding:9px 16px; background:#03C75A; color:var(--white);
+      font-family:'Pretendard',sans-serif; font-size:12px; font-weight:600;
+      border:none; cursor:pointer; text-decoration:none; margin-top:8px;
+      transition:opacity 0.2s; border-radius:2px;
+    }
+    .naver-shop-btn:hover { opacity:0.85; }
+
+    /* 피하기 섹션 */
+    .avoid-list { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:1.25rem; }
+    .avoid-chip { font-size:12px; padding:5px 11px; border-radius:20px; background:#fef2f2; border:0.5px solid #fca5a5; color:#991b1b; }
+    .do-chip { font-size:12px; padding:5px 11px; border-radius:20px; background:#f0fdf4; border:0.5px solid #86efac; color:#166534; }
+
+    /* 팁 카드 */
+    .tip-full-card { padding:1.25rem; border:0.5px solid var(--gray-200); background:var(--gray-50); margin-bottom:10px; }
+    .tip-full-title { font-size:13px; font-weight:700; color:var(--black); margin-bottom:6px; }
+    .tip-full-body { font-size:12px; color:var(--gray-600); line-height:1.8; }
+
+    /* 코디 공식 박스 */
+    .formula-big { padding:1.25rem 1.5rem; background:var(--black); margin-bottom:1.25rem; }
+    .formula-big-label { font-size:10px; letter-spacing:0.12em; color:rgba(255,255,255,0.5); margin-bottom:6px; }
+    .formula-big-text { font-size:14px; font-weight:600; color:var(--white); line-height:1.7; letter-spacing:-0.01em; }
+
+    /* ── BOTTOM NAV ── */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+      display: flex; background: var(--white);
+      border-top: 0.5px solid var(--gray-200);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .bnav-btn {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      gap: 4px; padding: 10px 0 12px;
+      background: transparent; border: none; cursor: pointer;
+      font-family: 'Pretendard', sans-serif; font-size: 10px;
+      letter-spacing: 0.02em; color: var(--gray-400);
+      transition: color 0.2s;
+    }
+    .bnav-btn.active { color: var(--black); }
+    .bnav-btn svg { transition: stroke 0.2s; }
+
+    .mode-card {
+      display:flex;flex-direction:column;align-items:flex-start;gap:10px;
+      padding:20px 18px;border:0.5px solid var(--gray-200);background:var(--white);
+      cursor:pointer;transition:all 0.2s;text-align:left;font-family:'Pretendard',sans-serif;
+    }
+    .mode-card:hover { border-color:var(--black); background:var(--gray-50); }
+
+    /* 로딩 도트 */
+    .loading-dots { display:flex;gap:6px;justify-content:center; }
+    .loading-dots span {
+      width:8px;height:8px;border-radius:50%;background:var(--gray-200);
+      animation:dotPulse 1.2s ease-in-out infinite;
+    }
+    .loading-dots span:nth-child(2) { animation-delay:0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay:0.4s; }
+    @keyframes dotPulse {
+      0%,80%,100% { transform:scale(0.8);background:var(--gray-200); }
+      40% { transform:scale(1.2);background:var(--gray-600); }
+    }
+
+    /* AI 추천 카드 */
+    .ai-item-card {
+      border:0.5px solid var(--gray-200);background:var(--white);
+      transition:border-color 0.2s;
+    }
+    .ai-item-card:hover { border-color:var(--gray-800); }
+    .ai-item-thumb {
+      width:100%;aspect-ratio:3/4;background:var(--gray-50);
+      display:flex;align-items:center;justify-content:center;font-size:44px;
+      position:relative;
+    }
+    .ai-wish-btn {
+      position:absolute;top:8px;right:8px;
+      width:28px;height:28px;border-radius:50%;
+      background:rgba(255,255,255,0.92);border:0.5px solid var(--gray-200);
+      cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;
+    }
+    .ai-item-info { padding:10px 10px 12px; }
+    .ai-item-brand { font-size:9px;letter-spacing:0.12em;color:var(--gray-400);margin-bottom:3px; }
+    .ai-item-name { font-size:12px;color:var(--black);margin-bottom:5px;line-height:1.4; }
+    .ai-item-price { font-size:13px;font-weight:600;color:var(--black);margin-bottom:6px; }
+    .ai-item-link {
+      display:block;width:100%;padding:8px;text-align:center;
+      background:var(--black);color:var(--white);
+      font-size:11px;font-family:'Pretendard',sans-serif;
+      text-decoration:none;letter-spacing:0.06em;
+    }
+    .ai-section-title {
+      font-size:13px;font-weight:600;color:var(--black);
+      letter-spacing:-0.01em;margin-bottom:4px;
+    }
+    .ai-section-reason {
+      font-size:12px;color:var(--gray-600);line-height:1.7;margin-bottom:12px;
+    }
+    main, .tab-page { padding-bottom: 80px; }
+
+    /* ── TAB PAGES ── */
+    .tab-page {
+      max-width: 640px; margin: 0 auto;
+      padding: 0 2rem 80px;
+    }
+    .tab-header {
+      padding: 2rem 0 1.5rem;
+      border-bottom: 0.5px solid var(--gray-200);
+      margin-bottom: 1.5rem;
+    }
+    .tab-body { }
+
+    /* ── MY TAB ── */
+    .my-section { margin-bottom: 0.5rem; }
+    .my-section-label {
+      font-size: 10px; letter-spacing: 0.14em; color: var(--gray-400);
+      text-transform: uppercase; margin-bottom: 12px;
+    }
+    .my-empty-card {
+      padding: 2rem 1.5rem; border: 0.5px dashed var(--gray-200);
+      text-align: center; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .my-empty-card:hover { background: var(--gray-50); }
+    .my-body-result {
+      padding: 1.25rem 1.5rem; border: 0.5px solid var(--gray-200);
+      background: var(--gray-50);
+    }
+    .my-body-name {
+      font-size: 20px; font-weight: 700; color: var(--black);
+      letter-spacing: -0.03em; margin-bottom: 4px;
+    }
+    .my-body-alias { font-size: 12px; color: var(--gray-400); margin-bottom: 12px; }
+    .my-body-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .my-body-tag {
+      font-size: 11px; padding: 4px 10px;
+      border: 0.5px solid var(--gray-200); color: var(--gray-600);
+    }
+    .my-setting-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 0; border-bottom: 0.5px solid var(--gray-100);
+      font-size: 13px; color: var(--black); cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .my-setting-row:hover { opacity: 0.6; }
+
+    /* 찜 위시리스트 그리드 */
+    .wish-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .wish-card {
+      border: 0.5px solid var(--gray-200); background: var(--white);
+      position: relative;
+    }
+    .wish-card-thumb {
+      width: 100%; aspect-ratio: 3/4; background: var(--gray-50);
+      display: flex; align-items: center; justify-content: center; font-size: 36px;
+    }
+    .wish-card-info { padding: 8px 10px 10px; }
+    .wish-card-name { font-size: 12px; color: var(--black); margin-bottom: 3px; }
+    .wish-card-price { font-size: 12px; font-weight: 600; color: var(--black); }
+    .wish-remove {
+      position: absolute; top: 8px; right: 8px;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(0,0,0,0.5); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; color: white;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .section.visible { animation: fadeUp 0.3s ease forwards; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">FitMe</a>
+  <div class="nav-right"></div>
+</nav>
+
+<!-- PROGRESS -->
+<div class="progress-bar" id="progress-bar" style="display:none;">
+  <div class="progress-inner">
+    <div class="step-item">
+      <div class="step-num active" id="sd1">1</div>
+      <span class="step-label active" id="sl1">체형 선택</span>
+    </div>
+    <div class="step-item">
+      <div class="step-num" id="sd2">2</div>
+      <span class="step-label" id="sl2">스타일 추천</span>
+    </div>
+    <div class="step-item">
+      <div class="step-num" id="sd3">3</div>
+      <span class="step-label" id="sl3">쇼핑하기</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main>
+
+
+  <!-- STEP 1 : 메인 허브 -->
+  <section class="section visible" id="step1">
+
+    <!-- 진단 전 상태 -->
+    <div id="home-before">
+      <p class="eyebrow">Style Finder</p>
+      <h1 class="serif-title">나이대를 선택해주세요</h1>
+      <p class="sub-text">연령대에 맞는 스타일로 큐레이션해 드릴게요</p>
+      <div class="age-row" id="age-row">
+        <button class="age-pill" data-age="10대">10대</button>
+        <button class="age-pill" data-age="20대">20대</button>
+        <button class="age-pill" data-age="30대">30대</button>
+        <button class="age-pill" data-age="40대">40대</button>
+        <button class="age-pill" data-age="50대">50대</button>
+      </div>
+      <div class="divider"></div>
+      <h2 class="serif-title">체형을 어떻게 선택할까요?</h2>
+      <p class="sub-text" style="margin-bottom:1.5rem;">내 체형을 알고 있다면 직접 선택하고,<br>잘 모르겠다면 5가지 질문으로 진단해 드려요</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:2rem;">
+        <button onclick="goBodyMode('direct')" class="mode-card">
+          <span style="font-size:26px;">👗</span>
+          <div>
+            <p style="font-size:14px;font-weight:700;color:var(--black);margin-bottom:4px;letter-spacing:-0.02em;">체형 선택하기</p>
+            <p style="font-size:11px;color:var(--gray-400);line-height:1.6;">스트레이트, 웨이브 등<br>내 체형을 알고 있어요</p>
+          </div>
+          <span style="font-size:12px;color:var(--black);font-weight:500;margin-top:4px;">선택하기 →</span>
+        </button>
+        <button onclick="goBodyMode('quiz')" class="mode-card">
+          <span style="font-size:26px;">✦</span>
+          <div>
+            <p style="font-size:14px;font-weight:700;color:var(--black);margin-bottom:4px;letter-spacing:-0.02em;">체형 진단받기</p>
+            <p style="font-size:11px;color:var(--gray-400);line-height:1.6;">5가지 질문으로<br>내 체형을 찾아드려요</p>
+          </div>
+          <span style="font-size:12px;color:var(--black);font-weight:500;margin-top:4px;">진단하기 →</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 진단 후 상태 -->
+    <div id="home-after" style="display:none;">
+      <!-- 상단 체형 요약 + 재진단 -->
+      <div id="home-body-summary" style="display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;background:var(--gray-50);border:0.5px solid var(--gray-200);margin-bottom:1.5rem;">
+        <div>
+          <p style="font-size:10px;letter-spacing:0.1em;color:var(--gray-400);margin-bottom:4px;">내 체형</p>
+          <p style="font-size:18px;font-weight:700;color:var(--black);letter-spacing:-0.02em;" id="home-body-name">—</p>
+          <p style="font-size:11px;color:var(--gray-400);" id="home-body-alias">—</p>
+        </div>
+        <button onclick="showResetOptions()" style="padding:8px 14px;border:0.5px solid var(--gray-200);background:var(--white);font-family:'Pretendard',sans-serif;font-size:12px;color:var(--gray-600);cursor:pointer;white-space:nowrap;">
+          다시 진단 ↺
+        </button>
+      </div>
+
+      <!-- 재진단 옵션 (숨김) -->
+      <div id="reset-options" style="display:none;margin-bottom:1.5rem;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button onclick="resetAndGo('direct')" style="padding:12px;border:0.5px solid var(--gray-200);background:var(--white);font-family:'Pretendard',sans-serif;font-size:13px;font-weight:600;color:var(--black);cursor:pointer;">
+            👗 체형 선택하기
+          </button>
+          <button onclick="resetAndGo('quiz')" style="padding:12px;border:0.5px solid var(--black);background:var(--black);font-family:'Pretendard',sans-serif;font-size:13px;font-weight:600;color:var(--white);cursor:pointer;">
+            ✦ 다시 진단받기
+          </button>
+        </div>
+      </div>
+
+      <!-- 나이대 변경 -->
+      <div style="margin-bottom:1.5rem;">
+        <p style="font-size:10px;letter-spacing:0.1em;color:var(--gray-400);margin-bottom:8px;">연령대</p>
+        <div class="age-row" id="age-row-after">
+          <button class="age-pill" data-age="10대">10대</button>
+          <button class="age-pill" data-age="20대">20대</button>
+          <button class="age-pill" data-age="30대">30대</button>
+          <button class="age-pill" data-age="40대">40대</button>
+          <button class="age-pill" data-age="50대">50대</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- AI 추천 피드 -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+        <p class="eyebrow" style="margin-bottom:0;">AI 스타일 추천</p>
+        <button onclick="loadAIRecommend()" id="ai-refresh-btn" style="font-size:11px;color:var(--gray-600);background:transparent;border:none;cursor:pointer;font-family:'Pretendard',sans-serif;">
+          새로고침 ↻
+        </button>
+      </div>
+      <div id="ai-feed">
+        <div style="padding:2rem;text-align:center;">
+          <div class="loading-dots"><span></span><span></span><span></span></div>
+          <p style="font-size:12px;color:var(--gray-400);margin-top:12px;">AI가 스타일을 분석하고 있어요</p>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- STEP 1-A : 직접 선택 -->
+  <section class="section" id="step1-direct">
+    <button onclick="backToHub()" style="display:flex;align-items:center;gap:6px;background:transparent;border:none;font-family:'Pretendard',sans-serif;font-size:12px;color:var(--gray-400);cursor:pointer;margin-bottom:1.5rem;padding:0;">← 돌아가기</button>
+
+    <p class="eyebrow">체형 선택</p>
+    <h2 class="serif-title">체형을 선택해주세요</h2>
+    <p class="sub-text">가장 가까운 체형을 골라주세요</p>
+
+    <!-- 직접 선택 모드 -->
+    <div id="body-direct">
+      <!-- 키보 대분류 안내 -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;">
+        <div style="padding:10px;background:#f0f4ff;border:0.5px solid #c7d2fe;text-align:center;border-radius:2px;">
+          <p style="font-size:11px;font-weight:700;color:#3730a3;margin-bottom:2px;">스트레이트 계열</p>
+          <p style="font-size:10px;color:#6366f1;">골격이 뚜렷하고 직선적</p>
+        </div>
+        <div style="padding:10px;background:#fdf4ff;border:0.5px solid #e9d5ff;text-align:center;border-radius:2px;">
+          <p style="font-size:11px;font-weight:700;color:#7e22ce;margin-bottom:2px;">웨이브 계열</p>
+          <p style="font-size:10px;color:#a855f7;">골격이 가늘고 곡선적</p>
+        </div>
+        <div style="padding:10px;background:#f0fdf4;border:0.5px solid #bbf7d0;text-align:center;border-radius:2px;">
+          <p style="font-size:11px;font-weight:700;color:#15803d;margin-bottom:2px;">네추럴 계열</p>
+          <p style="font-size:10px;color:#22c55e;">골격이 크고 각도 있음</p>
+        </div>
+      </div>
+
+      <div class="body-grid" style="grid-template-columns:repeat(2,1fr);">
+        <div class="body-card" data-body="스트레이트">
+          <div class="body-kibbe-tag" style="background:#e0e7ff;color:#3730a3;">스트레이트 계열</div>
+          <svg class="body-svg" viewBox="0 0 44 64" fill="none">
+            <ellipse cx="22" cy="9" rx="10" ry="8" stroke="#999" stroke-width="1.2"/>
+            <path d="M13 17 L12 44 Q16 55 22 56 Q28 55 32 44 L31 17Z" stroke="#999" stroke-width="1.2"/>
+          </svg>
+          <p class="body-name">스트레이트 체형</p>
+          <p class="body-alias">Straight (D타입)</p>
+          <p class="body-desc">골격이 뚜렷하고 살이 위로 붙음<br>어깨 넓고 허리는 두꺼운 편<br>전체적으로 직선적 실루엣</p>
+        </div>
+        <div class="body-card" data-body="소프트스트레이트">
+          <div class="body-kibbe-tag" style="background:#e0e7ff;color:#3730a3;">스트레이트 계열</div>
+          <svg class="body-svg" viewBox="0 0 44 64" fill="none">
+            <ellipse cx="22" cy="9" rx="10" ry="8" stroke="#999" stroke-width="1.2"/>
+            <path d="M13 17 Q8 31 13 44 Q17 55 22 56 Q27 55 31 44 Q36 31 31 17Z" stroke="#999" stroke-width="1.2"/>
+          </svg>
+          <p class="body-name">소프트 스트레이트</p>
+          <p class="body-alias">Soft Straight (SD타입)</p>
+          <p class="body-desc">스트레이트에 곡선이 더해짐<br>골격은 뚜렷하지만 살감이 부드러움<br>허리선 약간 있는 편</p>
+        </div>
+        <div class="body-card" data-body="웨이브">
+          <div class="body-kibbe-tag" style="background:#f3e8ff;color:#7e22ce;">웨이브 계열</div>
+          <svg class="body-svg" viewBox="0 0 44 64" fill="none">
+            <ellipse cx="22" cy="9" rx="9" ry="7" stroke="#999" stroke-width="1.2"/>
+            <path d="M14 17 Q7 30 13 43 Q17 54 22 55 Q27 54 31 43 Q37 30 30 17" stroke="#999" stroke-width="1.2"/>
+          </svg>
+          <p class="body-name">웨이브 체형</p>
+          <p class="body-alias">Wave (W타입)</p>
+          <p class="body-desc">골격이 가늘고 작음<br>어깨가 좁고 허리가 잘록함<br>힙이 발달한 S라인 곡선형</p>
+        </div>
+        <div class="body-card" data-body="소프트웨이브">
+          <div class="body-kibbe-tag" style="background:#f3e8ff;color:#7e22ce;">웨이브 계열</div>
+          <svg class="body-svg" viewBox="0 0 44 64" fill="none">
+            <ellipse cx="22" cy="9" rx="9" ry="7" stroke="#999" stroke-width="1.2"/>
+            <path d="M15 17 Q9 30 14 43 Q18 54 22 55 Q26 54 30 43 Q35 30 29 17" stroke="#999" stroke-width="1.2"/>
+            <ellipse cx="22" cy="40" rx="10" ry="6" fill="none" stroke="#ccc" stroke-width="0.8" stroke-dasharray="2,2"/>
+          </svg>
+          <p class="body-name">소프트 웨이브</p>
+          <p class="body-alias">Soft Wave (SW타입)</p>
+          <p class="body-desc">웨이브에 살감이 더해진 타입<br>전체적으로 부드럽고 동글동글함<br>허리·힙 곡선이 풍성한 편</p>
+        </div>
+        <div class="body-card" data-body="네추럴">
+          <div class="body-kibbe-tag" style="background:#dcfce7;color:#15803d;">네추럴 계열</div>
+          <svg class="body-svg" viewBox="0 0 44 64" fill="none">
+            <ellipse cx="22" cy="9" rx="12" ry="8" stroke="#999" stroke-width="1.2"/>
+            <path d="M10 17 Q9 31 13 44 Q17 55 22 56 Q27 55 31 44 Q35 31 34 17Z" stroke="#999" stroke-width="1.2"/>
+          </svg>
+          <p class="body-name">네추럴 체형</p>
+          <p class="body-alias">Natural (N타입)</p>
+          <p class="body-desc">골격이 크고 넓으며 각도 있음<br>어깨가 넓고 허리 굴곡이 적음<br>전체적으로 캐주얼·스포티한 느낌</p>
+        </div>
+        <div class="body-card" data-body="플랩핀네추럴">
+          <div class="body-kibbe-tag" style="background:#dcfce7;color:#15803d;">네추럴 계열</div>
+          <svg class="body-svg" viewBox="0 0 44 64" fill="none">
+            <ellipse cx="22" cy="9" rx="12" ry="8" stroke="#999" stroke-width="1.2"/>
+            <path d="M10 17 Q8 31 11 44 Q15 55 22 56 Q29 55 33 44 Q36 31 34 17Z" stroke="#999" stroke-width="1.2"/>
+            <ellipse cx="22" cy="42" rx="13" ry="8" fill="none" stroke="#ccc" stroke-width="0.8" stroke-dasharray="2,2"/>
+          </svg>
+          <p class="body-name">플랩핀 네추럴</p>
+          <p class="body-alias">Flamboyant Natural (FN타입)</p>
+          <p class="body-desc">네추럴 중 가장 크고 각진 타입<br>키 크고 어깨 넓으며 하체도 발달<br>스포티하고 강한 인상</p>
+        </div>
+      </div>
+
+      <!-- 체형 상세 설명 카드 -->
+      <div id="body-detail-box" style="display:none;margin-top:1rem;margin-bottom:1.5rem;padding:1.25rem 1.5rem;border:0.5px solid var(--gray-200);background:var(--gray-50);">
+        <div id="body-detail-content"></div>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="to-step2" disabled style="margin-top:0.5rem;">
+      다음 →
+    </button>
+  </section>
+
+  <!-- STEP 1-B : 퀴즈 진단 -->
+  <section class="section" id="step1-quiz" style="padding-bottom:90px;">
+    <button onclick="backToHub()" style="display:flex;align-items:center;gap:6px;background:transparent;border:none;font-family:'Pretendard',sans-serif;font-size:12px;color:var(--gray-400);cursor:pointer;margin-bottom:1.5rem;padding:0;">← 돌아가기</button>
+
+    <p class="eyebrow">체형 진단</p>
+    <h2 class="serif-title">5가지 질문으로<br>체형을 찾아드릴게요</h2>
+    <p class="sub-text" style="margin-bottom:1.5rem;">솔직하게 답할수록 정확해요</p>
+
+    <div id="quiz-container"></div>
+  </section>
+  <!-- STEP 2 -->
+  <section class="section" id="step2">
+    <div class="result-band">
+      <div>
+        <p class="rb-label">체형</p>
+        <p class="rb-val" id="rb-body">—</p>
+      </div>
+      <div>
+        <p class="rb-label">연령대</p>
+        <p class="rb-val" id="rb-age">—</p>
+      </div>
+      <span class="rb-tag" id="rb-tag">—</span>
+    </div>
+
+    <p class="eyebrow">추천 스타일</p>
+    <div class="style-nav" id="style-nav"></div>
+    <div id="style-panels"></div>
+
+    <div class="divider"></div>
+    <button class="btn-ghost" id="back-to-1">← 다시 선택</button>
+    <button class="btn-primary" id="to-step3">쇼핑 플랫폼 보기 →</button>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="section" id="step3">
+
+    <!-- 헤더 -->
+    <p class="eyebrow">나의 스타일 결과</p>
+    <h2 class="serif-title" id="shop-title">—</h2>
+    <p id="shop-reason" style="font-size:13px;color:var(--gray-600);line-height:1.8;margin-top:0.5rem;margin-bottom:1.5rem;"></p>
+
+    <!-- 체형 포인트 요약 -->
+    <div id="style-point-box" style="padding:1.1rem 1.25rem;background:var(--gray-50);border:0.5px solid var(--gray-200);margin-bottom:2rem;"></div>
+
+    <div class="divider"></div>
+
+    <!-- 계절 필터 -->
+    <p class="eyebrow">계절별 추천</p>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.5rem;">
+      <button class="season-card active" data-season="봄" onclick="switchSeason('봄')">
+        <span class="season-card-emoji">🌸</span>
+        <span class="season-card-name">봄</span>
+        <span class="season-card-sub">3~5월</span>
+      </button>
+      <button class="season-card" data-season="여름" onclick="switchSeason('여름')">
+        <span class="season-card-emoji">☀️</span>
+        <span class="season-card-name">여름</span>
+        <span class="season-card-sub">6~8월</span>
+      </button>
+      <button class="season-card" data-season="가을" onclick="switchSeason('가을')">
+        <span class="season-card-emoji">🍂</span>
+        <span class="season-card-name">가을</span>
+        <span class="season-card-sub">9~11월</span>
+      </button>
+      <button class="season-card" data-season="겨울" onclick="switchSeason('겨울')">
+        <span class="season-card-emoji">❄️</span>
+        <span class="season-card-name">겨울</span>
+        <span class="season-card-sub">12~2월</span>
+      </button>
+    </div>
+    <div id="season-badge" style="font-size:12px;color:var(--gray-600);margin-bottom:1.5rem;line-height:1.7;"></div>
+
+    <!-- 상의 추천 -->
+    <p class="eyebrow">상의 · 아우터</p>
+    <div class="item-grid" id="item-top"></div>
+
+    <!-- 하의 추천 -->
+    <p class="eyebrow">하의 · 원피스</p>
+    <div class="item-grid" id="item-bottom"></div>
+
+    <div class="divider"></div>
+
+    <!-- 쇼핑 플랫폼 -->
+    <p class="eyebrow">쇼핑하러 가기</p>
+    <p id="platform-desc" style="font-size:12px;color:var(--gray-600);margin-bottom:1rem;line-height:1.7;"></p>
+    <div id="platform-cards" style="display:grid;gap:8px;margin-bottom:2rem;"></div>
+
+    <button class="btn-ghost" id="back-to-2" style="margin-top:0.5rem;">← 스타일 추천으로</button>
+  </section>
+
+</main>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav" id="bottom-nav">
+  <button class="bnav-btn active" id="bnav-home" onclick="switchTab('home')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+    <span>홈</span>
+  </button>
+  <button class="bnav-btn" id="bnav-style" onclick="switchTab('style')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+    <span>추천</span>
+  </button>
+  <button class="bnav-btn" id="bnav-my" onclick="switchTab('my')">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+    <span>마이</span>
+  </button>
+</div>
+
+<!-- TAB: 추천 -->
+<div class="tab-page" id="tab-style" style="display:none;">
+
+  <!-- 헤더 -->
+  <div style="padding:1.75rem 0 0;">
+    <p class="eyebrow">Style Guide</p>
+    <h2 class="serif-title" id="feed-body-title">내 체형 스타일 가이드</h2>
+    <p id="feed-body-alias" style="font-size:12px;color:var(--gray-400);margin-top:2px;margin-bottom:1.25rem;"></p>
+
+    <!-- 상의/하의/팁 탭 -->
+    <div style="display:flex;gap:8px;margin-bottom:0;overflow-x:auto;padding-bottom:0;" id="style-category-tabs">
+      <button class="scat-tab active" data-cat="top" onclick="switchStyleCat('top')">상의</button>
+      <button class="scat-tab" data-cat="bottom" onclick="switchStyleCat('bottom')">하의</button>
+      <button class="scat-tab" data-cat="outer" onclick="switchStyleCat('outer')">아우터</button>
+      <button class="scat-tab" data-cat="tips" onclick="switchStyleCat('tips')">전체 스타일링 팁</button>
+    </div>
+    <div style="height:1px;background:var(--gray-200);margin-bottom:1.5rem;"></div>
+  </div>
+
+  <!-- 카테고리별 패널 -->
+  <div id="style-cat-top" class="scat-panel">
+    <div id="scat-top-content"></div>
+  </div>
+  <div id="style-cat-bottom" class="scat-panel" style="display:none;">
+    <div id="scat-bottom-content"></div>
+  </div>
+  <div id="style-cat-outer" class="scat-panel" style="display:none;">
+    <div id="scat-outer-content"></div>
+  </div>
+  <div id="style-cat-tips" class="scat-panel" style="display:none;">
+    <div id="scat-tips-content"></div>
+  </div>
+
+</div>
+
+<!-- TAB: 마이 -->
+<div class="tab-page" id="tab-my" style="display:none;">
+  <div class="tab-header">
+    <p class="eyebrow">My FitMe</p>
+    <h2 class="serif-title">마이페이지</h2>
+  </div>
+  <div class="tab-body">
+
+    <!-- 내 체형 결과 -->
+    <div class="my-section">
+      <p class="my-section-label">내 체형 결과</p>
+      <div id="my-body-card">
+        <div class="my-empty-card" onclick="switchTab('home')">
+          <p style="font-size:13px;color:var(--gray-400);margin-bottom:8px;">아직 체형 진단을 하지 않았어요</p>
+          <span style="font-size:12px;font-weight:600;color:var(--black);">체형 진단하러 가기 →</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- 찜한 스타일 -->
+    <div class="my-section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <p class="my-section-label" style="margin-bottom:0;">찜한 스타일</p>
+        <span style="font-size:11px;color:var(--gray-400);" id="wish-count">0개</span>
+      </div>
+      <div id="my-wishlist">
+        <div class="my-empty-card">
+          <p style="font-size:13px;color:var(--gray-400);margin-bottom:8px;">찜한 스타일이 없어요</p>
+          <p style="font-size:11px;color:var(--gray-400);">추천 탭에서 마음에 드는 스타일을 저장해보세요</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- 설정 -->
+    <div class="my-section">
+      <p class="my-section-label">설정</p>
+      <div class="my-setting-row" onclick="switchTab('home')">
+        <span>나이대 · 체형 변경</span>
+        <span style="color:var(--gray-400);">→</span>
+      </div>
+      <div class="my-setting-row" id="my-season-row">
+        <span>현재 계절</span>
+        <span style="color:var(--gray-600);font-size:12px;" id="my-season-val">—</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── 키보 체형 → 기존 데이터 매핑 ──
+const KIBBE_MAP = {
+  '스트레이트':     '직선형',
+  '소프트스트레이트': '모래시계형',
+  '웨이브':        '모래시계형',
+  '소프트웨이브':   '둥근형',
+  '네추럴':        '역삼각형',
+  '플랩핀네추럴':   '역삼각형',
+};
+
+// 키보 체형 상세 설명
+const KIBBE_DETAIL = {
+  '스트레이트': {
+    alias: 'Straight · D타입',
+    traits: ['골격이 뚜렷하고 직선적', '어깨 넓고 허리는 두꺼운 편', '살이 위쪽으로 붙는 경향', '전체적으로 각진 느낌'],
+    checks: ['어깨가 각지고 뚜렷한가요?', '허리가 거의 없이 직선적인가요?', '살이 상체에 주로 붙는 편인가요?', '팔다리가 길고 골격이 큰 편인가요?']
+  },
+  '소프트스트레이트': {
+    alias: 'Soft Straight · SD타입',
+    traits: ['스트레이트 골격에 곡선 살감', '어깨 뚜렷하지만 부드러운 느낌', '허리선 약간 있는 편', '전체적으로 볼륨감 있는 직선형'],
+    checks: ['골격은 크지만 살이 부드럽게 붙나요?', '어깨는 넓은데 힙도 있는 편인가요?', '허리가 약간 들어가는 편인가요?', '전체적으로 볼륨감이 있는 편인가요?']
+  },
+  '웨이브': {
+    alias: 'Wave · W타입',
+    traits: ['골격이 가늘고 작음', '어깨 좁고 허리 잘록함', '힙이 발달한 S라인', '전체적으로 곡선적이고 섬세함'],
+    checks: ['어깨가 좁고 처진 편인가요?', '허리가 뚜렷하게 잘록한가요?', '힙이 발달해 S라인이 있는 편인가요?', '골격이 가늘고 작은 편인가요?']
+  },
+  '소프트웨이브': {
+    alias: 'Soft Wave · SW타입',
+    traits: ['웨이브에 살감이 더해진 타입', '전체적으로 부드럽고 동글동글', '허리·힙 곡선이 풍성', '살이 고르게 붙는 편'],
+    checks: ['전체적으로 동글동글하고 부드러운 느낌인가요?', '허리와 힙 모두 곡선이 있는 편인가요?', '살이 전체적으로 고르게 붙는 편인가요?', '골격은 가늘지만 살감이 풍성한 편인가요?']
+  },
+  '네추럴': {
+    alias: 'Natural · N타입',
+    traits: ['골격이 크고 넓음', '어깨가 넓고 각도 있음', '허리 굴곡이 적음', '캐주얼·스포티한 느낌'],
+    checks: ['어깨가 넓고 각이 있는 편인가요?', '허리 굴곡이 거의 없는 편인가요?', '골격이 크고 넓은 편인가요?', '전체적으로 스포티한 인상인가요?']
+  },
+  '플랩핀네추럴': {
+    alias: 'Flamboyant Natural · FN타입',
+    traits: ['네추럴 중 가장 크고 각진 타입', '키 크고 어깨 넓음', '하체도 발달한 편', '강하고 존재감 있는 인상'],
+    checks: ['키가 크고 골격이 큰 편인가요?', '어깨가 매우 넓고 각진 편인가요?', '팔다리가 길고 하체도 발달한 편인가요?', '강하고 개성 있는 인상을 주는 편인가요?']
+  }
+};
+
+// 키보 체형 퀴즈
+const QUIZ = [
+  {
+    q: '뼈대(골격)의 크기가 어느 정도인가요?',
+    hint: '손목·어깨·쇄골 등 뼈가 보이는 부분을 기준으로 해주세요',
+    options: [
+      { e: '🦴', label: '뼈가 크고 넓으며 각져 있다', score: { 네추럴: 3, 플랩핀네추럴: 2 } },
+      { e: '📏', label: '뼈가 중간이고 뚜렷한 편이다', score: { 스트레이트: 3, 소프트스트레이트: 1 } },
+      { e: '🪶', label: '뼈가 가늘고 작은 편이다', score: { 웨이브: 3, 소프트웨이브: 2 } },
+    ]
+  },
+  {
+    q: '어깨의 모양은 어떤가요?',
+    hint: '거울로 정면과 측면을 모두 확인해보세요',
+    options: [
+      { e: '⬛', label: '넓고 각지며 수평에 가깝다', score: { 네추럴: 2, 플랩핀네추럴: 3, 스트레이트: 1 } },
+      { e: '🔲', label: '적당히 넓고 뚜렷한 편이다', score: { 스트레이트: 2, 소프트스트레이트: 2 } },
+      { e: '〽️', label: '좁고 둥글거나 처진 편이다', score: { 웨이브: 3, 소프트웨이브: 2 } },
+    ]
+  },
+  {
+    q: '허리 라인은 어떤가요?',
+    hint: '옷을 입지 않은 상태에서 확인해보세요',
+    options: [
+      { e: '➖', label: '허리 굴곡이 거의 없다', score: { 스트레이트: 2, 네추럴: 3, 플랩핀네추럴: 2 } },
+      { e: '⌛', label: '허리가 뚜렷하게 잘록하다', score: { 웨이브: 3, 소프트스트레이트: 1 } },
+      { e: '〰️', label: '약간 들어가는 편이다', score: { 소프트스트레이트: 2, 소프트웨이브: 2 } },
+    ]
+  },
+  {
+    q: '살이 주로 어디에 붙나요?',
+    hint: '체중이 늘었을 때 가장 먼저 변화가 오는 부위예요',
+    options: [
+      { e: '⬆️', label: '상체·배·등에 먼저 붙는다', score: { 스트레이트: 2, 소프트스트레이트: 1, 네추럴: 1 } },
+      { e: '🍑', label: '하체·힙·허벅지에 먼저 붙는다', score: { 웨이브: 2, 소프트웨이브: 2 } },
+      { e: '🔄', label: '전체적으로 고르게 붙는다', score: { 소프트웨이브: 1, 소프트스트레이트: 2, 플랩핀네추럴: 1 } },
+    ]
+  },
+  {
+    q: '전체적인 인상이 어떤가요?',
+    hint: '처음 만난 사람이 보는 나의 이미지를 떠올려 보세요',
+    options: [
+      { e: '💪', label: '스포티하고 강한 느낌', score: { 네추럴: 2, 플랩핀네추럴: 3 } },
+      { e: '✨', label: '세련되고 단정한 느낌', score: { 스트레이트: 3, 소프트스트레이트: 1 } },
+      { e: '🌸', label: '부드럽고 여성스러운 느낌', score: { 웨이브: 2, 소프트웨이브: 3 } },
+    ]
+  }
+];
+
+const DATA = {
+  '모래시계형': {
+    keyword: 'Hourglass',
+    tags: ['랩 원피스', '하이웨이스트', '피티드 니트', '벨트 룩', '크롭 재킷'],
+    tips: {
+      good: ['몸 곡선을 살리는 핏', '하이웨이스트 하의', '랩·타이 디자인', 'V넥·스쿠프넥'],
+      avoid: ['박시 오버핏 전체', '허리 가리는 롱 카디건', '과도한 레이어링']
+    },
+    styles: {
+      '페미닌': {
+        desc: '곡선을 우아하게 강조하는 로맨틱 룩. 허리 라인을 살려 여성스러운 실루엣을 완성해요.',
+        items: [
+          { e: '👗', b: 'Mango', n: 'Floral Wrap Midi Dress', p: '89,000원', tag: '베스트', q: '랩 원피스' },
+          { e: '👚', b: '& Other Stories', n: 'Ribbed Cropped Knit', p: '69,000원', tag: '', q: '크롭 리브 니트' },
+          { e: '🧥', b: 'Sandro', n: 'Belted Blazer', p: '289,000원', tag: '프리미엄', q: '벨티드 블레이저' },
+        ], searchQ: '랩 원피스 하이웨이스트'
+      },
+      '미니멀': {
+        desc: '깔끔하게 체형을 살리는 모던 룩. 단순한 라인으로 세련미를 극대화해요.',
+        items: [
+          { e: '🧥', b: 'COS', n: 'Fitted Wool Coat', p: '199,000원', tag: '추천', q: '피티드 울 코트' },
+          { e: '👚', b: 'Arket', n: 'Slim V-neck Knit', p: '89,000원', tag: '', q: '슬림 브이넥 니트' },
+          { e: '👗', b: 'Toteme', n: 'Straight Midi Skirt', p: '189,000원', tag: '', q: '스트레이트 미디 스커트' },
+        ], searchQ: '피티드 코트 심플'
+      },
+      '오피스': {
+        desc: '전문적이고 세련된 직장 스타일. 핏이 살아있는 아이템으로 자신감 있게.',
+        items: [
+          { e: '🧥', b: 'Theory', n: 'Tailored Blazer', p: '249,000원', tag: '', q: '테일러드 블레이저' },
+          { e: '👗', b: 'Reiss', n: 'Pencil Midi Skirt', p: '159,000원', tag: '추천', q: '펜슬 스커트' },
+          { e: '👚', b: 'Equipment', n: 'Silk Blouse', p: '199,000원', tag: '프리미엄', q: '실크 블라우스' },
+        ], searchQ: '테일러드 블레이저 오피스'
+      }
+    }
+  },
+  '역삼각형': {
+    keyword: 'Inverted Triangle',
+    tags: ['A라인 스커트', '와이드 팬츠', 'V넥 니트', '플레어 원피스', '볼드 하의'],
+    tips: {
+      good: ['A라인·플레어 하의로 밸런스', '하의에 볼륨·패턴 추가', '부드러운 어깨 라인', 'V넥으로 시선 유도'],
+      avoid: ['어깨 패드 강조 재킷', '보트넥·오프숄더', '가로줄 상의', '타이트 미니스커트']
+    },
+    styles: {
+      '미니멀': {
+        desc: '심플하게 밸런스 잡는 모던 룩. 상하 비율을 자연스럽게 조화시켜요.',
+        items: [
+          { e: '👗', b: 'COS', n: 'A-line Midi Skirt', p: '109,000원', tag: '추천', q: 'A라인 미디 스커트' },
+          { e: '👚', b: 'Uniqlo U', n: 'V-neck Fine Knit', p: '49,000원', tag: '베스트', q: '브이넥 니트' },
+          { e: '👖', b: 'Arket', n: 'Wide Leg Trousers', p: '129,000원', tag: '', q: '와이드 팬츠' },
+        ], searchQ: 'A라인 스커트 와이드 팬츠'
+      },
+      '캐주얼': {
+        desc: '편안하고 균형 잡힌 일상 룩. 자연스럽게 하체 볼륨을 더해줘요.',
+        items: [
+          { e: '👕', b: 'GAP', n: 'Oversized Crewneck', p: '55,000원', tag: '', q: '오버사이즈 크루넥' },
+          { e: '👖', b: "Levi's", n: 'Baggy Jean', p: '109,000원', tag: '추천', q: '배기 청바지' },
+          { e: '🧥', b: 'Carhartt WIP', n: 'Detroit Jacket', p: '149,000원', tag: '', q: '데님 재킷' },
+        ], searchQ: '배기 데님 루즈핏'
+      },
+      '스포티': {
+        desc: '활동적이고 세련된 애슬레저 룩. 기능성과 스타일을 동시에.',
+        items: [
+          { e: '🩱', b: 'Lululemon', n: 'High-Rise Legging', p: '139,000원', tag: '', q: '하이웨이스트 레깅스' },
+          { e: '👚', b: 'Alo Yoga', n: 'Cropped Zip-up', p: '119,000원', tag: '추천', q: '크롭 집업' },
+          { e: '👟', b: 'New Balance', n: '990v6', p: '189,000원', tag: '', q: '스니커즈' },
+        ], searchQ: '스포티 애슬레저'
+      }
+    }
+  },
+  '삼각형': {
+    keyword: 'Pear Shape',
+    tags: ['오프숄더', '퍼프슬리브', '볼드 상의', '다크 하의', '숄더 디테일'],
+    tips: {
+      good: ['밝은 색·패턴으로 상체 볼륨', '오프숄더·보트넥', '퍼프슬리브', '다크 컬러 하의'],
+      avoid: ['밝은 색 하의', '타이트 힙라인 스커트', '볼드 패턴 하의만']
+    },
+    styles: {
+      '발랄': {
+        desc: '상체에 포인트 주는 트렌디 룩. 어깨 라인을 살려 밸런스를 맞춰요.',
+        items: [
+          { e: '👚', b: 'Sandro', n: 'Off-shoulder Ruffle Top', p: '159,000원', tag: '추천', q: '오프숄더 탑' },
+          { e: '👖', b: 'H&M', n: 'Dark Slim Trousers', p: '59,000원', tag: '', q: '다크 슬림 팬츠' },
+          { e: '🧥', b: 'Mango', n: 'Stripe Blazer', p: '119,000원', tag: '베스트', q: '스트라이프 블레이저' },
+        ], searchQ: '오프숄더 퍼프슬리브'
+      },
+      '로맨틱': {
+        desc: '여성스럽고 밸런스 잡힌 스타일. 플로럴 패턴과 부드러운 소재로.',
+        items: [
+          { e: '👗', b: '& Other Stories', n: 'Floral Midi Dress', p: '139,000원', tag: '베스트', q: '플로럴 원피스' },
+          { e: '🧥', b: 'Toteme', n: 'Padded Shoulder Jacket', p: '329,000원', tag: '프리미엄', q: '숄더 재킷' },
+          { e: '👚', b: 'Zara', n: 'Puff Sleeve Blouse', p: '79,000원', tag: '', q: '퍼프슬리브 블라우스' },
+        ], searchQ: '플로럴 로맨틱 미디'
+      },
+      '캐주얼': {
+        desc: '편안하고 스마트한 일상 룩. 상체를 자연스럽게 돋보이게 해요.',
+        items: [
+          { e: '👕', b: 'Acne Studios', n: 'Graphic Tee', p: '149,000원', tag: '', q: '그래픽 티셔츠' },
+          { e: '👖', b: "Levi's", n: '512 Slim Taper', p: '99,000원', tag: '추천', q: '슬림 데님' },
+          { e: '🧥', b: 'GAP', n: 'Denim Jacket', p: '89,000원', tag: '', q: '데님 재킷' },
+        ], searchQ: '그래픽 캐주얼 데님'
+      }
+    }
+  },
+  '직선형': {
+    keyword: 'Rectangle',
+    tags: ['레이어드룩', '텍스처 소재', '크롭+하이웨이스트', '벨트 활용', '오버사이즈'],
+    tips: {
+      good: ['레이어링으로 볼륨감 추가', '크롭+하이웨이스트 조합', '텍스처·패턴 소재', '벨트로 허리 연출'],
+      avoid: ['너무 헐렁한 원피스만', '세로줄만 강조', '딱 붙는 소재만']
+    },
+    styles: {
+      '스트리트': {
+        desc: '트렌디하고 개성 넘치는 룩. 레이어링으로 볼륨과 깊이를 더해요.',
+        items: [
+          { e: '🧥', b: 'Weekday', n: 'Oversized Trench', p: '169,000원', tag: '추천', q: '오버사이즈 트렌치' },
+          { e: '👕', b: 'Stussy', n: 'Graphic Crop Tee', p: '79,000원', tag: '', q: '크롭 티셔츠' },
+          { e: '👖', b: 'Dickies', n: 'Cargo Pants', p: '99,000원', tag: '', q: '카고 팬츠' },
+        ], searchQ: '오버사이즈 스트리트 카고'
+      },
+      '미니멀': {
+        desc: '깔끔하고 세련된 모던 룩. 라인의 아름다움을 살린 단정한 스타일.',
+        items: [
+          { e: '👗', b: 'Toteme', n: 'Column Midi Dress', p: '329,000원', tag: '프리미엄', q: '컬럼 드레스' },
+          { e: '🧥', b: 'COS', n: 'Tailored Blazer', p: '199,000원', tag: '', q: '테일러드 블레이저' },
+          { e: '👖', b: 'Arket', n: 'Straight Wide Trouser', p: '129,000원', tag: '베스트', q: '와이드 팬츠' },
+        ], searchQ: '컬럼 드레스 미니멀'
+      },
+      '오피스': {
+        desc: '단정하고 스타일리시한 직장 룩. 구조적인 실루엣으로 존재감을.',
+        items: [
+          { e: '🧥', b: 'Massimo Dutti', n: 'Double Breast Coat', p: '329,000원', tag: '', q: '더블브레스트 코트' },
+          { e: '👗', b: 'Reiss', n: 'Belted Shirt Dress', p: '239,000원', tag: '추천', q: '벨티드 셔츠 드레스' },
+          { e: '👚', b: 'Uniqlo', n: 'Turtleneck Knit', p: '59,000원', tag: '', q: '터틀넥 니트' },
+        ], searchQ: '더블브레스트 오피스룩'
+      }
+    }
+  },
+  '둥근형': {
+    keyword: 'Apple Shape',
+    tags: ['V넥 원피스', '다크 베이스', 'A라인', '세로라인', '플로우 소재'],
+    tips: {
+      good: ['V넥·딥넥으로 시선 분산', '다크 컬러 베이스', 'A라인으로 실루엣 정리', '세로 라인 강조'],
+      avoid: ['가로선 패턴', '과도한 레이어링', '몸에 딱 붙는 소재만']
+    },
+    styles: {
+      '엘레강스': {
+        desc: '우아하고 세련된 클래식 룩. V넥과 플로우 소재로 여유로운 분위기를.',
+        items: [
+          { e: '👗', b: 'Reformation', n: 'V-neck Wrap Dress', p: '199,000원', tag: '추천', q: 'V넥 랩 원피스' },
+          { e: '🧥', b: 'Uniqlo', n: 'Long Cardigan', p: '79,000원', tag: '베스트', q: '롱 가디건' },
+          { e: '👖', b: 'Mango', n: 'High-waist Wide Pants', p: '89,000원', tag: '', q: '하이웨이스트 와이드 팬츠' },
+        ], searchQ: 'V넥 원피스 엘레강스'
+      },
+      '캐주얼': {
+        desc: '편안하고 자신감 있는 일상 룩. 세로 라인으로 슬림한 실루엣.',
+        items: [
+          { e: '👕', b: 'Uniqlo', n: 'Loose-fit Long Shirt', p: '55,000원', tag: '베스트', q: '루즈핏 롱 셔츠' },
+          { e: '👖', b: "Levi's", n: 'Dark Wash Wide Denim', p: '109,000원', tag: '', q: '다크 와이드 데님' },
+          { e: '🧥', b: 'H&M', n: 'Long Blazer', p: '99,000원', tag: '', q: '롱 블레이저' },
+        ], searchQ: '루즈핏 세로라인 캐주얼'
+      },
+      '액티브': {
+        desc: '활동적이고 자신감 있는 룩. 기능성과 편안함을 동시에 잡아요.',
+        items: [
+          { e: '🩱', b: 'Lululemon', n: 'High-Rise 7/8 Tight', p: '149,000원', tag: '추천', q: '하이웨이스트 레깅스' },
+          { e: '👚', b: 'Nike', n: 'Longline Sport Tee', p: '59,000원', tag: '', q: '롱 스포츠 티셔츠' },
+          { e: '🧥', b: 'Adidas', n: 'Track Jacket', p: '109,000원', tag: '', q: '트랙 재킷' },
+        ], searchQ: '하이웨이스트 스포티 액티브'
+      }
+    }
+  }
+};
+
+// ── 체형 상세 설명 데이터 ──
+const BODY_DETAIL = {
+  '모래시계형': {
+    alias: 'Hourglass · S자 곡선형',
+    traits: ['어깨와 힙 너비가 비슷함', '허리가 뚜렷하게 들어감', '곡선이 풍성한 편'],
+    checks: ['바지 허리는 맞는데 힙이 타이트한가요?', '상·하의 사이즈가 거의 같은가요?', '허리가 자연스럽게 잘록한가요?', '목이 상대적으로 길고 가늘어 보이나요?']
+  },
+  '역삼각형': {
+    alias: 'Inverted Triangle · 스포티형',
+    traits: ['어깨가 힙보다 넓음', '상체가 발달된 편', '허리와 힙이 슬림함'],
+    checks: ['어깨 패드 없어도 어깨가 넓어 보이나요?', '상의는 L인데 하의는 S·M인가요?', '운동을 즐기거나 상체가 탄탄한가요?', '힙이 좁아서 하의가 흘러내리는 편인가요?']
+  },
+  '삼각형': {
+    alias: 'Pear · 서양배형',
+    traits: ['힙이 어깨보다 넓음', '하체에 볼륨이 집중', '허리가 비교적 가는 편'],
+    checks: ['하의 사이즈가 상의보다 1~2 사이즈 큰가요?', '바지를 입을 때 허리가 헐렁하고 힙이 타이트한가요?', '허벅지와 엉덩이 쪽에 살이 잘 붙는 편인가요?', '어깨 폭이 좁거나 처진 느낌이 있나요?']
+  },
+  '직선형': {
+    alias: 'Rectangle · 스트레이트형',
+    traits: ['어깨·허리·힙의 너비가 비슷함', '허리 라인이 뚜렷하지 않음', '전체적으로 직선 실루엣'],
+    checks: ['어깨와 허리, 힙의 치수 차이가 거의 없나요?', '허리가 잘록하지 않아 벨트가 잘 안 어울리나요?', '몸의 굴곡이 적고 날씬해 보이는 편인가요?', '보이프렌드핏 청바지가 잘 어울린다는 말을 듣나요?']
+  },
+  '둥근형': {
+    alias: 'Apple · 애플형',
+    traits: ['복부에 볼륨이 집중', '어깨와 힙 너비가 비슷', '전체적으로 부드러운 곡선'],
+    checks: ['허리와 배 주변이 힙보다 두꺼운 편인가요?', '상의를 입을 때 배 부분이 먼저 걸리나요?', '팔뚝과 등 쪽도 통통한 편인가요?', '하체보다 상체에 살이 먼저 찌는 편인가요?']
+  }
+};
+
+// ── 체형 진단 퀴즈 데이터 ──
+let bodyMode = 'direct';
+let quizStep = 0;
+let quizAnswers = [];
+let quizScores = { 스트레이트: 0, 소프트스트레이트: 0, 웨이브: 0, 소프트웨이브: 0, 네추럴: 0, 플랩핀네추럴: 0 };
+
+function switchBodyMode(mode) {
+  bodyMode = mode;
+  const isDirect = mode === 'direct';
+  document.getElementById('body-direct').style.display = isDirect ? '' : 'none';
+  document.getElementById('body-quiz').style.display = isDirect ? 'none' : '';
+
+  // 퀴즈 모드일 땐 바깥 다음 버튼 숨기기
+  document.getElementById('to-step2').style.display = isDirect ? '' : 'none';
+
+  const dBtn = document.getElementById('mode-direct');
+  const qBtn = document.getElementById('mode-quiz');
+  dBtn.style.background = isDirect ? 'var(--black)' : 'transparent';
+  dBtn.style.color = isDirect ? 'var(--white)' : 'var(--gray-600)';
+  dBtn.style.borderColor = isDirect ? 'var(--black)' : 'var(--gray-200)';
+  qBtn.style.background = !isDirect ? 'var(--black)' : 'transparent';
+  qBtn.style.color = !isDirect ? 'var(--white)' : 'var(--gray-600)';
+  qBtn.style.borderColor = !isDirect ? 'var(--black)' : 'var(--gray-200)';
+
+  if (!isDirect && quizAnswers.length === 0) {
+    quizStep = 0;
+    quizScores = { 스트레이트: 0, 소프트스트레이트: 0, 웨이브: 0, 소프트웨이브: 0, 네추럴: 0, 플랩핀네추럴: 0 };
+    quizAnswers = [];
+    renderQuiz();
+  }
+}
+
+function renderQuiz() {
+  const container = document.getElementById('quiz-container');
+  if (quizStep >= QUIZ.length) {
+    // 결과 계산
+    const result = Object.entries(quizScores).sort((a, b) => b[1] - a[1])[0][0];
+    selectedBody = result;
+    checkStep1();
+    const detail = KIBBE_DETAIL[result] || BODY_DETAIL[KIBBE_MAP[result]] || {};
+    container.innerHTML = `
+      <div class="quiz-progress">${QUIZ.map((_, i) => `<div class="quiz-prog-dot done"></div>`).join('')}</div>
+      <div class="quiz-result-box">
+        <p class="quiz-result-label">진단 결과</p>
+        <p class="quiz-result-body">${result}</p>
+        <p style="font-size:11px;color:var(--gray-400);margin-bottom:8px;">${detail.alias}</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+          ${detail.traits.map(t => `<span class="trait-chip">${t}</span>`).join('')}
+        </div>
+        <p class="quiz-result-desc">체크 항목: ${detail.checks.slice(0,2).join(' / ')}</p>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:1.5rem;">
+        <button onclick="retakeQuiz()" style="flex:1;padding:11px;border:0.5px solid var(--gray-200);background:transparent;font-family:'Pretendard',sans-serif;font-size:12px;color:var(--gray-600);cursor:pointer;">
+          다시 진단하기
+        </button>
+        <button onclick="acceptQuizResult('${result}')" style="flex:2;padding:11px;border:none;background:var(--black);font-family:'Pretendard',sans-serif;font-size:12px;color:var(--white);cursor:pointer;font-weight:500;">
+          ${result}으로 확정하기 →
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  const q = QUIZ[quizStep];
+  const optCount = q.options.length;
+  const gridClass = optCount === 3 ? 'three-opts' : optCount === 4 ? 'four-opts' : '';
+  container.innerHTML = `
+    <div class="quiz-progress">
+      ${QUIZ.map((_, i) => `<div class="quiz-prog-dot ${i < quizStep ? 'done' : ''}"></div>`).join('')}
+    </div>
+    <p style="font-size:11px;color:var(--gray-400);letter-spacing:0.04em;margin-bottom:6px;">${quizStep + 1} / ${QUIZ.length}</p>
+    <p class="quiz-q">${q.q}</p>
+    <p class="quiz-hint">${q.hint}</p>
+    <div class="quiz-options ${gridClass}">
+      ${q.options.map((opt, i) => `
+        <button class="quiz-opt" onclick="selectQuizOpt(${i})">
+          <span class="quiz-opt-emoji">${opt.e}</span>
+          ${opt.label}
+        </button>
+      `).join('')}
+    </div>
+    <div class="quiz-nav">
+      ${quizStep > 0
+        ? `<button class="quiz-nav-back" onclick="quizBack()">← 이전</button>`
+        : ''}
+      <button class="quiz-nav-next" id="quiz-next-hint" disabled>항목을 선택해주세요</button>
+    </div>
+  `;
+}
+
+let selectedOptIdx = null;
+
+function selectQuizOpt(i) {
+  if (i === -1) return; // disabled 버튼 클릭 방지
+  selectedOptIdx = i;
+  document.querySelectorAll('.quiz-opt').forEach((btn, idx) => {
+    btn.classList.toggle('selected', idx === i);
+  });
+  // 다음 버튼 활성화
+  const nextBtn = document.getElementById('quiz-next-hint');
+  if (nextBtn) {
+    nextBtn.textContent = '다음 →';
+    nextBtn.classList.add('active');
+    nextBtn.onclick = () => advanceQuiz(i);
+    nextBtn.disabled = false;
+  }
+}
+
+function advanceQuiz(i) {
+  const q = QUIZ[quizStep];
+  const opt = q.options[i];
+  Object.entries(opt.score).forEach(([body, pts]) => { quizScores[body] = (quizScores[body] || 0) + pts; });
+  quizAnswers[quizStep] = i;
+  selectedOptIdx = null;
+  quizStep++;
+  renderQuiz();
+}
+
+function quizBack() {
+  if (quizStep > 0) {
+    // 이전 단계 점수 되돌리기
+    const prevQ = QUIZ[quizStep - 1];
+    const prevOptIdx = quizAnswers[quizStep - 1];
+    if (prevOptIdx !== undefined) {
+      const prevOpt = prevQ.options[prevOptIdx];
+      Object.entries(prevOpt.score).forEach(([body, pts]) => { quizScores[body] -= pts; });
+    }
+    quizStep--;
+    renderQuiz();
+  }
+}
+
+function retakeQuiz() {
+  quizStep = 0;
+  quizAnswers = [];
+  quizScores = { 스트레이트: 0, 소프트스트레이트: 0, 웨이브: 0, 소프트웨이브: 0, 네추럴: 0, 플랩핀네추럴: 0 };
+  selectedBody = '';
+  checkStep1();
+  renderQuiz();
+}
+
+function acceptQuizResult(body) {
+  selectedBody = body;
+  checkStep1();
+  showSection('step1-direct');
+  document.querySelectorAll('.body-card').forEach(c => {
+    c.classList.toggle('selected', c.dataset.body === body);
+  });
+  showBodyDetail(body);
+  updateHomeState(); // 홈 상태 미리 업데이트
+}
+
+function showBodyDetail(body) {
+  const detail = KIBBE_DETAIL[body] || BODY_DETAIL[KIBBE_MAP[body]] || BODY_DETAIL[body];
+  if (!detail) return;
+  const box = document.getElementById('body-detail-box');
+  const content = document.getElementById('body-detail-content');
+  box.style.display = 'block';
+  content.innerHTML = `
+    <div class="detail-header">
+      <div>
+        <p class="detail-title">${body}</p>
+        <p class="detail-alias">${detail.alias}</p>
+      </div>
+    </div>
+    <div class="detail-traits">${detail.traits.map(t => `<span class="trait-chip">${t}</span>`).join('')}</div>
+    <p style="font-size:11px;color:var(--gray-400);letter-spacing:0.06em;margin-bottom:8px;">나에게 해당되나요?</p>
+    <div class="detail-checks">
+      ${detail.checks.map(c => `<div class="check-item"><div class="check-dot"></div><span>${c}</span></div>`).join('')}
+    </div>
+  `;
+}
+const PLATFORMS = {
+  '10대': {
+    desc: '10대에게 인기 있는 트렌디한 플랫폼이에요. 저렴하고 개성 있는 아이템이 많아요.',
+    list: [
+      {
+        name: '에이블리',
+        slogan: '10대가 가장 많이 쓰는 패션앱',
+        color: '#FF5C84',
+        emoji: '🛍️',
+        url: 'https://www.a-bly.com',
+        searchBase: 'https://www.a-bly.com/search?query='
+      },
+      {
+        name: '지그재그',
+        slogan: '쇼핑몰 모음 · 트렌드 빠른 업데이트',
+        color: '#FF5A5F',
+        emoji: '⚡',
+        url: 'https://zigzag.kr',
+        searchBase: 'https://zigzag.kr/search?q='
+      },
+      {
+        name: '무신사',
+        slogan: '스트리트 · 유니섹스 · 브랜드',
+        color: '#0066FF',
+        emoji: '👟',
+        url: 'https://www.musinsa.com',
+        searchBase: 'https://www.musinsa.com/search/goods?q='
+      }
+    ]
+  },
+  '20대 초반': {
+    desc: '트렌드에 민감한 20대 초반을 위한 플랫폼이에요. 다양한 스타일을 저렴하게 탐색할 수 있어요.',
+    list: [
+      {
+        name: '에이블리',
+        slogan: '10~20대 인기 1위 패션앱',
+        color: '#FF5C84',
+        emoji: '🛍️',
+        url: 'https://www.a-bly.com',
+        searchBase: 'https://www.a-bly.com/search?query='
+      },
+      {
+        name: '지그재그',
+        slogan: '쇼핑몰 모음 · 빠른 트렌드',
+        color: '#FF5A5F',
+        emoji: '⚡',
+        url: 'https://zigzag.kr',
+        searchBase: 'https://zigzag.kr/search?q='
+      },
+      {
+        name: '무신사',
+        slogan: '스트리트 · 캐주얼 · 브랜드 직구',
+        color: '#0066FF',
+        emoji: '👟',
+        url: 'https://www.musinsa.com',
+        searchBase: 'https://www.musinsa.com/search/goods?q='
+      }
+    ]
+  },
+  '20대 후반': {
+    desc: '취향이 좀 더 구체화된 20대 후반을 위한 플랫폼이에요. 퀄리티와 감도 높은 브랜드를 찾을 수 있어요.',
+    list: [
+      {
+        name: '지그재그',
+        slogan: '2030 여성 패션 · 다양한 스타일',
+        color: '#FF5A5F',
+        emoji: '⚡',
+        url: 'https://zigzag.kr',
+        searchBase: 'https://zigzag.kr/search?q='
+      },
+      {
+        name: '29CM',
+        slogan: '감도 높은 라이프스타일 · 큐레이션',
+        color: '#1A1A1A',
+        emoji: '🎨',
+        url: 'https://www.29cm.co.kr',
+        searchBase: 'https://www.29cm.co.kr/search/?q='
+      },
+      {
+        name: 'W컨셉',
+        slogan: '디자이너 브랜드 · 프리미엄 편집숍',
+        color: '#222222',
+        emoji: '✦',
+        url: 'https://www.wconcept.co.kr',
+        searchBase: 'https://www.wconcept.co.kr/Search?keyword='
+      },
+      {
+        name: '하고 하우스',
+        slogan: '감성 패션 · 인플루언서 브랜드',
+        color: '#B8860B',
+        emoji: '🌿',
+        url: 'https://www.hagohouse.com',
+        searchBase: 'https://www.hagohouse.com/search?q='
+      }
+    ]
+  },
+  '30대': {
+    desc: '30대의 세련된 취향에 맞는 플랫폼이에요. 퀄리티 있고 오래 입을 수 있는 아이템 위주로 구성돼 있어요.',
+    list: [
+      {
+        name: '지그재그',
+        slogan: '2030 여성 패션 · 폭넓은 브랜드',
+        color: '#FF5A5F',
+        emoji: '⚡',
+        url: 'https://zigzag.kr',
+        searchBase: 'https://zigzag.kr/search?q='
+      },
+      {
+        name: '29CM',
+        slogan: '큐레이션 · 라이프스타일 · 감도',
+        color: '#1A1A1A',
+        emoji: '🎨',
+        url: 'https://www.29cm.co.kr',
+        searchBase: 'https://www.29cm.co.kr/search/?q='
+      },
+      {
+        name: 'W컨셉',
+        slogan: '국내외 디자이너 · 프리미엄 편집숍',
+        color: '#222222',
+        emoji: '✦',
+        url: 'https://www.wconcept.co.kr',
+        searchBase: 'https://www.wconcept.co.kr/Search?keyword='
+      },
+      {
+        name: '하고 하우스',
+        slogan: '감성 · 세련된 데일리 패션',
+        color: '#B8860B',
+        emoji: '🌿',
+        url: 'https://www.hagohouse.com',
+        searchBase: 'https://www.hagohouse.com/search?q='
+      }
+    ]
+  },
+  '40대': {
+    desc: '40대의 품격 있는 스타일을 위한 플랫폼이에요. 고급 소재와 클래식한 디자인을 찾을 수 있어요.',
+    list: [
+      {
+        name: 'W컨셉',
+        slogan: '국내외 디자이너 · 프리미엄 편집숍',
+        color: '#222222',
+        emoji: '✦',
+        url: 'https://www.wconcept.co.kr',
+        searchBase: 'https://www.wconcept.co.kr/Search?keyword='
+      },
+      {
+        name: '퀸잇',
+        slogan: '40대+ 여성 전문 패션 플랫폼',
+        color: '#9B59B6',
+        emoji: '👑',
+        url: 'https://www.queenit.co.kr',
+        searchBase: 'https://www.queenit.co.kr/search?keyword='
+      }
+    ]
+  },
+  '50대': {
+    desc: '50대의 우아하고 편안한 스타일을 위한 플랫폼이에요. 품질과 핏을 모두 갖춘 아이템을 만나보세요.',
+    list: [
+      {
+        name: 'W컨셉',
+        slogan: '국내외 디자이너 · 프리미엄 편집숍',
+        color: '#222222',
+        emoji: '✦',
+        url: 'https://www.wconcept.co.kr',
+        searchBase: 'https://www.wconcept.co.kr/Search?keyword='
+      },
+      {
+        name: '퀸잇',
+        slogan: '40~50대 여성 전문 패션 플랫폼',
+        color: '#9B59B6',
+        emoji: '👑',
+        url: 'https://www.queenit.co.kr',
+        searchBase: 'https://www.queenit.co.kr/search?keyword='
+      }
+    ]
+  }
+};
+
+// 나이대 → 플랫폼 그룹 매핑
+function getPlatformGroup(age) {
+  if (age === '10대') return '10대';
+  if (age === '20대') return '20대 초반'; // 기본은 초반, 버튼으로 세분화
+  if (age === '30대') return '30대';
+  if (age === '40대') return '40대';
+  if (age === '50대') return '50대';
+  return '20대 초반';
+}
+const AGE_PREF = {
+  '10대': ['스트리트', '발랄', '스포티', '캐주얼'],
+  '20대': ['캐주얼', '미니멀', '스트리트', '페미닌'],
+  '30대': ['미니멀', '오피스', '페미닌', '엘레강스'],
+  '40대': ['오피스', '엘레강스', '미니멀', '로맨틱'],
+  '50대': ['엘레강스', '오피스', '로맨틱', '미니멀']
+};
+
+let selectedAge = '', selectedBody = '', selectedStyle = '';
+let selectedAge20 = '초반'; // 20대 세분화
+
+// Age pills
+document.querySelectorAll('.age-pill').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.age-pill').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedAge = btn.dataset.age;
+    checkStep1();
+  });
+});
+
+// Body cards
+document.querySelectorAll('.body-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.body-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectedBody = card.dataset.body;
+    showBodyDetail(selectedBody);
+    checkStep1();
+  });
+});
+
+function checkStep1() {
+  document.getElementById('to-step2').disabled = !(selectedAge && selectedBody);
+}
+
+// Step navigation
+document.getElementById('to-step2').addEventListener('click', () => showStep(2));
+document.getElementById('to-step3').addEventListener('click', () => showStep(3));
+document.getElementById('back-to-1').addEventListener('click', () => { showSection('step1'); setProgress(1); });
+document.getElementById('back-to-2').addEventListener('click', () => showStep(2));
+// reset removed
+
+// ── 홈 진단 후 상태 전환 ──
+function updateHomeState() {
+  if (!selectedBody) return;
+  const detail = KIBBE_DETAIL[selectedBody] || {};
+  document.getElementById('home-before').style.display = 'none';
+  document.getElementById('home-after').style.display = 'block';
+  document.getElementById('home-body-name').textContent = selectedBody;
+  document.getElementById('home-body-alias').textContent = detail.alias || '';
+
+  // 나이대 버튼 after 섹션에도 동기화
+  document.querySelectorAll('#age-row-after .age-pill').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.age === selectedAge);
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#age-row-after .age-pill').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedAge = btn.dataset.age;
+      loadAIRecommend();
+    });
+  });
+
+  loadAIRecommend();
+}
+
+function showResetOptions() {
+  const el = document.getElementById('reset-options');
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function resetAndGo(mode) {
+  document.getElementById('reset-options').style.display = 'none';
+  goBodyMode(mode);
+}
+
+// ── Claude API 스타일 추천 ──
+const NAVER_SHOP_BASE = 'https://search.shopping.naver.com/search/all?query=';
+
+async function loadAIRecommend() {
+  const feed = document.getElementById('ai-feed');
+  const mapped = KIBBE_MAP[selectedBody] || selectedBody;
+  const season = SEASON_META[selectedSeason];
+
+  feed.innerHTML = `
+    <div style="padding:2.5rem;text-align:center;">
+      <div class="loading-dots"><span></span><span></span><span></span></div>
+      <p style="font-size:12px;color:var(--gray-400);margin-top:14px;">AI가 ${selectedBody} 체형에 맞는 스타일을 찾고 있어요</p>
+    </div>`;
+
+  try {
+    const prompt = `당신은 패션 스타일리스트예요.
+
+체형: ${selectedBody} (키보 타입)
+연령대: ${selectedAge || '20대'}
+계절: ${season.label} (${season.colors}, ${season.fabrics})
+
+위 조건에 맞는 스타일 추천을 JSON으로만 응답해주세요. 다른 텍스트 없이 JSON만.
+
+형식:
+{
+  "sections": [
+    {
+      "title": "섹션 제목 (예: 데일리 캐주얼)",
+      "reason": "이 스타일을 추천하는 이유 1-2문장",
+      "items": [
+        {
+          "emoji": "옷 이모지",
+          "name": "아이템명 (한국어, 구체적으로)",
+          "brand": "브랜드명",
+          "price": "가격 (예: 89,000원)",
+          "searchKeyword": "네이버 쇼핑 검색 키워드 (한국어)",
+          "tag": "뱃지 텍스트 (없으면 빈 문자열)"
+        }
+      ]
+    }
+  ]
+}
+
+섹션 2개, 각 섹션에 아이템 3개씩 추천해주세요. ${season.label}에 어울리는 실제로 구매 가능한 아이템으로.`;
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await res.json();
+    const text = data.content?.[0]?.text || '';
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+
+    renderAIFeed(parsed.sections);
+  } catch (e) {
+    // fallback: 기존 데이터로
+    feed.innerHTML = `
+      <p style="font-size:12px;color:var(--gray-400);text-align:center;padding:1.5rem 0;">잠시 후 다시 시도해주세요</p>
+      <button onclick="loadAIRecommend()" style="display:block;margin:0 auto;padding:10px 24px;background:var(--black);color:var(--white);border:none;font-family:'Pretendard',sans-serif;font-size:13px;cursor:pointer;">
+        다시 시도
+      </button>`;
+  }
+}
+
+function renderAIFeed(sections) {
+  const feed = document.getElementById('ai-feed');
+  if (!sections?.length) { feed.innerHTML = '<p style="color:var(--gray-400);font-size:12px;padding:1rem 0;">추천 결과를 불러오지 못했어요</p>'; return; }
+
+  feed.innerHTML = sections.map(sec => `
+    <div style="margin-bottom:2rem;">
+      <p class="ai-section-title">${sec.title}</p>
+      <p class="ai-section-reason">${sec.reason}</p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+        ${sec.items.map(it => {
+          const naverUrl = NAVER_SHOP_BASE + encodeURIComponent(it.searchKeyword);
+          return `
+          <div class="ai-item-card">
+            <div class="ai-item-thumb">
+              ${it.tag ? `<span style="position:absolute;top:8px;left:8px;font-size:9px;padding:3px 7px;background:var(--black);color:var(--white);">${it.tag}</span>` : ''}
+              <button class="ai-wish-btn" onclick="saveWish({e:'${it.emoji}',b:'${it.brand}',n:'${it.name}',p:'${it.price}',q:'${it.searchKeyword}',tag:'${it.tag}'})">
+                ${isWished(it.name) ? '♥' : '♡'}
+              </button>
+              <span>${it.emoji}</span>
+            </div>
+            <div class="ai-item-info">
+              <p class="ai-item-brand">${it.brand}</p>
+              <p class="ai-item-name">${it.name}</p>
+              <p class="ai-item-price">${it.price}</p>
+            </div>
+            <a href="${naverUrl}" target="_blank" rel="noopener" class="ai-item-link">네이버 쇼핑 →</a>
+          </div>`}).join('')}
+      </div>
+    </div>`).join('');
+}
+let currentTab = 'home';
+let wishlist = JSON.parse(localStorage.getItem('fitme_wish') || '[]');
+
+function switchTab(tab) {
+  currentTab = tab;
+
+  // 메인 콘텐츠 / 탭 페이지 전환
+  const mainEl = document.querySelector('main');
+  const styleTab = document.getElementById('tab-style');
+  const myTab = document.getElementById('tab-my');
+  const progressBar = document.getElementById('progress-bar');
+
+  mainEl.style.display = tab === 'home' ? '' : 'none';
+  styleTab.style.display = tab === 'style' ? 'block' : 'none';
+  myTab.style.display = tab === 'my' ? 'block' : 'none';
+
+  // progress bar는 홈 탭에서만
+  if (tab !== 'home') progressBar.style.display = 'none';
+
+  // 퀴즈 CTA 숨기기
+  const quizNav = document.querySelector('.quiz-nav');
+  if (quizNav) quizNav.style.display = tab === 'home' ? '' : 'none';
+
+  // 바텀 네비 active 상태
+  document.querySelectorAll('.bnav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('bnav-' + tab)?.classList.add('active');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (tab === 'style') renderStyleFeed();
+  if (tab === 'my') renderMyTab();
+}
+
+// ── 위시리스트 ──
+function saveWish(item) {
+  const exists = wishlist.find(w => w.n === item.n);
+  if (exists) return;
+  wishlist.push(item);
+  localStorage.setItem('fitme_wish', JSON.stringify(wishlist));
+  showToast('♡ 위시리스트에 저장됐어요');
+  if (currentTab === 'my') renderMyTab();
+}
+
+function removeWish(name) {
+  wishlist = wishlist.filter(w => w.n !== name);
+  localStorage.setItem('fitme_wish', JSON.stringify(wishlist));
+  renderMyTab();
+}
+
+function isWished(name) {
+  return wishlist.some(w => w.n === name);
+}
+
+// ── 스타일 피드 탭 ──
+function renderStyleFeed() {
+  const feedTitle = document.getElementById('feed-title');
+  const feedContent = document.getElementById('feed-content');
+
+  if (!selectedBody || !selectedStyle) {
+    feedTitle.textContent = '체형을 먼저 선택해주세요';
+    feedContent.innerHTML = `
+      <div class="my-empty-card" onclick="switchTab('home')">
+        <p style="font-size:13px;color:var(--gray-400);margin-bottom:8px;">체형 진단 후 맞춤 스타일을 볼 수 있어요</p>
+        <span style="font-size:12px;font-weight:600;color:var(--black);">체형 선택하러 가기 →</span>
+      </div>`;
+    return;
+  }
+
+  const mapped = KIBBE_MAP[selectedBody] || selectedBody;
+  const s = SEASON_META[selectedSeason];
+  feedTitle.textContent = selectedBody + ' · ' + selectedStyle;
+
+  const items = getSeasonItems();
+  const platformGroup = getPlatformGroup();
+  const firstPlatform = PLATFORMS[platformGroup].list[0];
+
+  feedContent.innerHTML = `
+    <p style="font-size:12px;color:var(--gray-600);margin-bottom:1.25rem;">${s.emoji} ${s.label} 추천 · ${s.colors}</p>
+    <div class="item-grid" style="margin-bottom:1.5rem;">
+      ${items.map(it => `
+        <div style="border:0.5px solid var(--gray-200);background:var(--white);position:relative;">
+          <button onclick="saveWish(${JSON.stringify(it).replace(/"/g,'&quot;')})"
+            style="position:absolute;top:8px;right:8px;z-index:2;background:rgba(255,255,255,0.9);border:0.5px solid var(--gray-200);border-radius:50%;width:28px;height:28px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;">
+            ${isWished(it.n) ? '♥' : '♡'}
+          </button>
+          <a href="${firstPlatform.searchBase}${encodeURIComponent(it.q)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:block;">
+            <div style="width:100%;aspect-ratio:3/4;background:var(--gray-50);display:flex;align-items:center;justify-content:center;font-size:44px;">
+              ${it.tag ? `<span style="position:absolute;top:8px;left:8px;font-size:9px;padding:3px 7px;background:var(--black);color:var(--white);">${it.tag}</span>` : ''}
+              ${it.e}
+            </div>
+            <div style="padding:10px;">
+              <p style="font-size:9px;letter-spacing:0.1em;color:var(--gray-400);margin-bottom:3px;">${it.b}</p>
+              <p style="font-size:12px;color:var(--black);margin-bottom:4px;">${it.n}</p>
+              <p style="font-size:12px;font-weight:600;color:var(--black);">${it.p}</p>
+            </div>
+          </a>
+        </div>`).join('')}
+    </div>
+    <p style="font-size:10px;letter-spacing:0.1em;color:var(--gray-400);margin-bottom:10px;">쇼핑 플랫폼</p>
+    <div style="display:grid;gap:8px;">
+      ${PLATFORMS[platformGroup].list.map(p => `
+        <a href="${p.searchBase}${encodeURIComponent(getSeasonSearchQ())}" target="_blank" rel="noopener"
+           style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:0.5px solid var(--gray-200);text-decoration:none;color:inherit;">
+          <div style="width:36px;height:36px;border-radius:10px;background:${p.color};display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">${p.emoji}</div>
+          <div style="flex:1;">
+            <p style="font-size:13px;font-weight:600;color:var(--black);margin-bottom:2px;">${p.name}</p>
+            <p style="font-size:11px;color:var(--gray-600);">${p.slogan}</p>
+          </div>
+          <span style="color:var(--gray-400);">→</span>
+        </a>`).join('')}
+    </div>
+  `;
+}
+
+// ── 마이탭 ──
+function renderMyTab() {
+  // 체형 결과 카드
+  const myBodyCard = document.getElementById('my-body-card');
+  if (selectedBody) {
+    const detail = KIBBE_DETAIL[selectedBody] || {};
+    myBodyCard.innerHTML = `
+      <div class="my-body-result">
+        <p class="my-body-name">${selectedBody}</p>
+        <p class="my-body-alias">${detail.alias || ''}</p>
+        <div class="my-body-tags">
+          ${(detail.traits || []).map(t => `<span class="my-body-tag">${t}</span>`).join('')}
+        </div>
+        <button onclick="switchTab('home')" style="margin-top:14px;padding:8px 16px;background:transparent;border:0.5px solid var(--gray-200);font-family:'Pretendard',sans-serif;font-size:12px;color:var(--gray-600);cursor:pointer;">
+          체형 다시 선택 →
+        </button>
+      </div>`;
+  } else {
+    myBodyCard.innerHTML = `
+      <div class="my-empty-card" onclick="switchTab('home')">
+        <p style="font-size:13px;color:var(--gray-400);margin-bottom:8px;">아직 체형 진단을 하지 않았어요</p>
+        <span style="font-size:12px;font-weight:600;color:var(--black);">체형 진단하러 가기 →</span>
+      </div>`;
+  }
+
+  // 위시리스트
+  const wishEl = document.getElementById('my-wishlist');
+  document.getElementById('wish-count').textContent = wishlist.length + '개';
+  if (wishlist.length === 0) {
+    wishEl.innerHTML = `
+      <div class="my-empty-card">
+        <p style="font-size:13px;color:var(--gray-400);margin-bottom:8px;">찜한 스타일이 없어요</p>
+        <p style="font-size:11px;color:var(--gray-400);">추천 탭에서 ♡ 버튼으로 저장해보세요</p>
+      </div>`;
+  } else {
+    wishEl.innerHTML = `<div class="wish-grid">${wishlist.map(it => `
+      <div class="wish-card">
+        <button class="wish-remove" onclick="removeWish('${it.n}')">✕</button>
+        <div class="wish-card-thumb">${it.e}</div>
+        <div class="wish-card-info">
+          <p style="font-size:9px;color:var(--gray-400);margin-bottom:2px;">${it.b}</p>
+          <p class="wish-card-name">${it.n}</p>
+          <p class="wish-card-price">${it.p}</p>
+        </div>
+      </div>`).join('')}</div>`;
+  }
+
+  // 계절 표시
+  document.getElementById('my-season-val').textContent = SEASON_META[selectedSeason]?.label || '—';
+}
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
+  document.getElementById(id).classList.add('visible');
+  // 메인 허브에서는 progress bar 숨김
+  document.getElementById('progress-bar').style.display = id === 'step1' ? 'none' : '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goBodyMode(mode) {
+  if (!selectedAge) { alert('나이대를 먼저 선택해주세요!'); return; }
+  if (mode === 'direct') {
+    showSection('step1-direct');
+    setProgress(1);
+  } else {
+    quizStep = 0;
+    quizAnswers = [];
+    quizScores = { 스트레이트: 0, 소프트스트레이트: 0, 웨이브: 0, 소프트웨이브: 0, 네추럴: 0, 플랩핀네추럴: 0 };
+    showSection('step1-quiz');
+    setProgress(1);
+    renderQuiz();
+  }
+}
+
+function backToHub() {
+  showSection('step1');
+  setProgress(1);
+}
+
+function setProgress(n) {
+  for (let i = 1; i <= 3; i++) {
+    const dot = document.getElementById('sd' + i);
+    const lbl = document.getElementById('sl' + i);
+    dot.classList.remove('active', 'done');
+    lbl.classList.remove('active');
+    if (i < n) { dot.classList.add('done'); dot.textContent = '✓'; }
+    else if (i === n) { dot.classList.add('active'); dot.textContent = i; lbl.classList.add('active'); }
+    else dot.textContent = i;
+  }
+}
+
+function showStep(n) {
+  if (n === 1) { showSection('step1'); if (selectedBody) updateHomeState(); }
+  else if (n === 2) { showSection('step2'); buildStep2(); }
+  else if (n === 3) { showSection('step3'); buildStep3(); }
+  setProgress(n);
+}
+
+function buildStep2() {
+  const mappedBody = KIBBE_MAP[selectedBody] || selectedBody;
+  const bd = DATA[mappedBody];
+  document.getElementById('rb-body').textContent = selectedBody;
+  document.getElementById('rb-age').textContent = selectedAge;
+  document.getElementById('rb-tag').textContent = bd?.keyword || '';
+
+  const pref = AGE_PREF[selectedAge] || [];
+  const all = Object.keys(bd.styles);
+  const sorted = [...new Set([...pref.filter(s => all.includes(s)), ...all])];
+  selectedStyle = sorted[0];
+
+  const nav = document.getElementById('style-nav');
+  const panels = document.getElementById('style-panels');
+  nav.innerHTML = ''; panels.innerHTML = '';
+
+  sorted.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'snav-btn' + (i === 0 ? ' active' : '');
+    btn.textContent = s;
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.snav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.spanel').forEach(p => p.classList.remove('visible'));
+      document.getElementById('panel-' + s).classList.add('visible');
+      selectedStyle = s;
+    });
+    nav.appendChild(btn);
+
+    const st = bd.styles[s];
+    const div = document.createElement('div');
+    div.className = 'spanel' + (i === 0 ? ' visible' : '');
+    div.id = 'panel-' + s;
+    div.innerHTML = `
+      <p class="style-desc">${st.desc}</p>
+      <div class="tips-grid">
+        <div class="tip-box">
+          <div class="tip-head good"><span class="tip-icon">✓</span> 추천</div>
+          <div class="tip-list">${bd.tips.good.join('<br>')}</div>
+        </div>
+        <div class="tip-box">
+          <div class="tip-head avoid"><span class="tip-icon">✕</span> 피하기</div>
+          <div class="tip-list">${bd.tips.avoid.join('<br>')}</div>
+        </div>
+      </div>
+      <div class="keyword-row">${bd.tags.map(t => `<span class="kw-pill">${t}</span>`).join('')}</div>
+    `;
+    panels.appendChild(div);
+  });
+}
+
+function getPlatformGroup() {
+  if (selectedAge === '10대') return '10대';
+  if (selectedAge === '20대') return selectedAge20 === '후반' ? '20대 후반' : '20대 초반';
+  if (selectedAge === '30대') return '30대';
+  if (selectedAge === '40대') return '40대';
+  if (selectedAge === '50대') return '50대';
+  return '20대 초반';
+}
+
+// ── 한국 계절 감지 ──
+function getKoreanSeason() {
+  const m = new Date().getMonth() + 1;
+  if (m >= 3 && m <= 5) return '봄';
+  if (m >= 6 && m <= 8) return '여름';
+  if (m >= 9 && m <= 11) return '가을';
+  return '겨울';
+}
+let selectedSeason = getKoreanSeason();
+
+// ── 계절별 아이템 오버레이 ──
+// 체형×스타일의 기본 아이템에 계절 필터를 곱해서 searchQ를 수정하는 방식
+const SEASON_META = {
+  '봄': {
+    label: '봄 (3~5월)', emoji: '🌸',
+    desc: '가볍고 청량한 봄 소재로 레이어링해요',
+    keywords: ['봄 가디건', '린넨 셔츠', '트렌치코트', '파스텔 니트', '플라워 원피스'],
+    suffix: ' 봄',
+    colors: '파스텔·연베이지·라이트블루·민트',
+    fabrics: '면·린넨·얇은 니트',
+    temp: '10~20°C 일교차 큰 날씨'
+  },
+  '여름': {
+    label: '여름 (6~8월)', emoji: '☀️',
+    desc: '통기성 좋고 시원한 여름 소재로 시원하게',
+    keywords: ['여름 원피스', '린넨 팬츠', '크롭 탑', '슬링백', '샌들'],
+    suffix: ' 여름',
+    colors: '화이트·네이비·비비드·올리브',
+    fabrics: '린넨·모달·실크·쉬폰',
+    temp: '25~35°C 고온다습'
+  },
+  '가을': {
+    label: '가을 (9~11월)', emoji: '🍂',
+    desc: '따뜻한 어스톤 컬러로 가을 무드를',
+    keywords: ['가을 코트', '코듀로이', '체크 패턴', '니트 가디건', '부츠'],
+    suffix: ' 가을',
+    colors: '카멜·버건디·브라운·다크그린',
+    fabrics: '울·코듀로이·두꺼운 니트',
+    temp: '10~20°C 선선한 날씨'
+  },
+  '겨울': {
+    label: '겨울 (12~2월)', emoji: '❄️',
+    desc: '보온성과 스타일을 동시에 잡는 겨울 레이어링',
+    keywords: ['롱 패딩', '울 코트', '터틀넥', '니트 원피스', '앵클부츠'],
+    suffix: ' 겨울',
+    colors: '블랙·그레이·아이보리·카멜',
+    fabrics: '울·캐시미어·플리스·패딩',
+    temp: '-5~5°C 추운 날씨'
+  }
+};
+
+// 체형×스타일×계절 아이템 오버레이
+const SEASON_ITEMS = {
+  '봄': {
+    '모래시계형': {
+      '페미닌': [
+        { e: '👗', b: 'Mango', n: '플로럴 랩 미디 드레스', p: '89,000원', tag: '봄 인기', q: '봄 플로럴 랩 원피스' },
+        { e: '🧥', b: '& Other Stories', n: '파스텔 크롭 가디건', p: '69,000원', tag: '', q: '봄 크롭 가디건 파스텔' },
+        { e: '👖', b: 'COS', n: '하이웨이스트 린넨 팬츠', p: '89,000원', tag: '', q: '봄 린넨 하이웨이스트 팬츠' },
+      ],
+      '미니멀': [
+        { e: '🧥', b: 'COS', n: '라이트 트렌치코트', p: '159,000원', tag: '봄 필수', q: '봄 트렌치코트 슬림핏' },
+        { e: '👚', b: 'Arket', n: '코튼 V넥 니트', p: '79,000원', tag: '', q: '봄 브이넥 니트 코튼' },
+        { e: '👗', b: 'Toteme', n: '린넨 미디 스커트', p: '129,000원', tag: '', q: '봄 린넨 미디 스커트' },
+      ],
+      '오피스': [
+        { e: '🧥', b: 'Theory', n: '봄 테일러드 블레이저', p: '219,000원', tag: '', q: '봄 블레이저 오피스' },
+        { e: '👗', b: 'Reiss', n: '플리츠 미디 스커트', p: '149,000원', tag: '추천', q: '봄 플리츠 스커트 오피스' },
+        { e: '👚', b: 'Equipment', n: '실크 셔츠', p: '189,000원', tag: '', q: '봄 실크 셔츠' },
+      ]
+    },
+    '역삼각형': {
+      '미니멀': [
+        { e: '👗', b: 'COS', n: 'A라인 플리츠 스커트', p: '99,000원', tag: '봄 추천', q: '봄 A라인 스커트' },
+        { e: '👚', b: 'Uniqlo', n: '코튼 V넥 니트', p: '39,000원', tag: '', q: '봄 브이넥 니트' },
+        { e: '👖', b: 'Arket', n: '린넨 와이드 팬츠', p: '119,000원', tag: '', q: '봄 린넨 와이드 팬츠' },
+      ],
+      '캐주얼': [
+        { e: '👕', b: 'GAP', n: '코튼 루즈핏 셔츠', p: '49,000원', tag: '', q: '봄 루즈핏 셔츠' },
+        { e: '👖', b: "Levi's", n: '90s 와이드 데님', p: '99,000원', tag: '봄 인기', q: '봄 와이드 데님' },
+        { e: '🧥', b: 'Carhartt', n: '라이트 워크 재킷', p: '129,000원', tag: '', q: '봄 라이트 재킷' },
+      ],
+      '스포티': [
+        { e: '🩱', b: 'Lululemon', n: '스프링 레깅스', p: '129,000원', tag: '', q: '봄 스포츠 레깅스' },
+        { e: '👚', b: 'Nike', n: '드라이핏 크롭 탑', p: '59,000원', tag: '봄 추천', q: '봄 크롭 스포츠 탑' },
+        { e: '🧥', b: 'Adidas', n: '라이트 트랙 재킷', p: '89,000원', tag: '', q: '봄 트랙 재킷' },
+      ]
+    },
+    '삼각형': {
+      '발랄': [
+        { e: '👚', b: 'Sandro', n: '퍼프슬리브 블라우스', p: '149,000원', tag: '봄 추천', q: '봄 퍼프슬리브 블라우스' },
+        { e: '👖', b: 'H&M', n: '다크 슬림 스트레이트', p: '55,000원', tag: '', q: '봄 슬림 팬츠' },
+        { e: '🧥', b: 'Mango', n: '파스텔 쇼트 재킷', p: '109,000원', tag: '', q: '봄 쇼트 재킷 파스텔' },
+      ],
+      '로맨틱': [
+        { e: '👗', b: '& Other Stories', n: '플로럴 미디 원피스', p: '129,000원', tag: '봄 베스트', q: '봄 플로럴 원피스' },
+        { e: '🧥', b: 'Toteme', n: '숄더 스프링 코트', p: '289,000원', tag: '', q: '봄 코트 숄더' },
+        { e: '👚', b: 'Zara', n: '러플 봄 블라우스', p: '69,000원', tag: '', q: '봄 러플 블라우스' },
+      ],
+      '캐주얼': [
+        { e: '👕', b: 'Acne Studios', n: '코튼 그래픽 티', p: '129,000원', tag: '', q: '봄 그래픽 티셔츠' },
+        { e: '👖', b: "Levi's", n: '501 크롭 데님', p: '99,000원', tag: '봄 추천', q: '봄 크롭 데님' },
+        { e: '🧥', b: 'GAP', n: '봄 데님 재킷', p: '79,000원', tag: '', q: '봄 데님 재킷' },
+      ]
+    },
+    '직선형': {
+      '스트리트': [
+        { e: '🧥', b: 'Weekday', n: '봄 오버사이즈 트렌치', p: '159,000원', tag: '봄 필수', q: '봄 오버사이즈 트렌치' },
+        { e: '👕', b: 'Stussy', n: '피그먼트 크롭 티', p: '69,000원', tag: '', q: '봄 크롭 티셔츠' },
+        { e: '👖', b: 'Dickies', n: '봄 카고 팬츠', p: '89,000원', tag: '', q: '봄 카고 팬츠' },
+      ],
+      '미니멀': [
+        { e: '👗', b: 'Toteme', n: '린넨 셔츠 드레스', p: '259,000원', tag: '봄 베스트', q: '봄 린넨 드레스' },
+        { e: '🧥', b: 'COS', n: '봄 테일러드 블레이저', p: '179,000원', tag: '', q: '봄 블레이저' },
+        { e: '👖', b: 'Arket', n: '크림 와이드 팬츠', p: '119,000원', tag: '', q: '봄 와이드 팬츠 크림' },
+      ],
+      '오피스': [
+        { e: '🧥', b: 'Massimo Dutti', n: '싱글 스프링 코트', p: '279,000원', tag: '', q: '봄 오피스 코트' },
+        { e: '👗', b: 'Reiss', n: '플리츠 셔츠 드레스', p: '219,000원', tag: '봄 추천', q: '봄 오피스 드레스' },
+        { e: '👚', b: 'Uniqlo', n: '코튼 터틀넥', p: '49,000원', tag: '', q: '봄 터틀넥' },
+      ]
+    },
+    '둥근형': {
+      '엘레강스': [
+        { e: '👗', b: 'Reformation', n: '봄 V넥 플로우 드레스', p: '189,000원', tag: '봄 추천', q: '봄 V넥 원피스 플로우' },
+        { e: '🧥', b: 'Uniqlo', n: '린넨 롱 가디건', p: '69,000원', tag: '', q: '봄 린넨 가디건' },
+        { e: '👖', b: 'Mango', n: '봄 와이드 하이웨이스트', p: '79,000원', tag: '', q: '봄 와이드 팬츠 하이웨이스트' },
+      ],
+      '캐주얼': [
+        { e: '👕', b: 'Uniqlo', n: '에어리즘 롱 셔츠', p: '49,000원', tag: '봄 베스트', q: '봄 에어리즘 셔츠' },
+        { e: '👖', b: "Levi's", n: '다크 와이드 스트레이트', p: '99,000원', tag: '', q: '봄 와이드 데님' },
+        { e: '🧥', b: 'H&M', n: '봄 롱 블레이저', p: '89,000원', tag: '', q: '봄 롱 블레이저' },
+      ],
+      '액티브': [
+        { e: '🩱', b: 'Lululemon', n: '봄 하이웨이스트 타이츠', p: '139,000원', tag: '봄 추천', q: '봄 하이웨이스트 레깅스' },
+        { e: '👚', b: 'Nike', n: '드라이핏 롱 티셔츠', p: '55,000원', tag: '', q: '봄 스포츠 티셔츠' },
+        { e: '🧥', b: 'Adidas', n: '봄 트랙 재킷', p: '99,000원', tag: '', q: '봄 트랙 재킷' },
+      ]
+    }
+  },
+  '여름': {
+    '모래시계형': {
+      '페미닌': [
+        { e: '👗', b: 'Reformation', n: '린넨 미디 랩 드레스', p: '95,000원', tag: '여름 인기', q: '여름 린넨 원피스 미디' },
+        { e: '👚', b: '& Other Stories', n: '오프숄더 크롭 탑', p: '59,000원', tag: '', q: '여름 오프숄더 탑' },
+        { e: '👗', b: 'Zara', n: '쉬폰 플리츠 스커트', p: '69,000원', tag: '', q: '여름 쉬폰 스커트' },
+      ],
+      '미니멀': [
+        { e: '👗', b: 'COS', n: '코튼 슬립 드레스', p: '99,000원', tag: '여름 필수', q: '여름 슬립 드레스' },
+        { e: '👚', b: 'Arket', n: '린넨 V넥 탑', p: '69,000원', tag: '', q: '여름 린넨 브이넥 탑' },
+        { e: '👖', b: 'Toteme', n: '코튼 와이드 팬츠', p: '149,000원', tag: '', q: '여름 코튼 와이드 팬츠' },
+      ],
+      '오피스': [
+        { e: '🧥', b: 'Theory', n: '린넨 블렌드 블레이저', p: '229,000원', tag: '', q: '여름 린넨 블레이저' },
+        { e: '👗', b: 'Reiss', n: '여름 펜슬 스커트', p: '139,000원', tag: '추천', q: '여름 오피스 스커트' },
+        { e: '👚', b: 'Equipment', n: '실크 민소매 블라우스', p: '179,000원', tag: '', q: '여름 실크 블라우스' },
+      ]
+    },
+    '역삼각형': {
+      '미니멀': [
+        { e: '👗', b: 'COS', n: '린넨 A라인 스커트', p: '89,000원', tag: '여름 추천', q: '여름 린넨 A라인 스커트' },
+        { e: '👚', b: 'Uniqlo', n: '에어리즘 V넥 탑', p: '29,000원', tag: '', q: '여름 에어리즘 브이넥' },
+        { e: '👖', b: 'Arket', n: '린넨 와이드 팬츠', p: '99,000원', tag: '', q: '여름 린넨 와이드' },
+      ],
+      '캐주얼': [
+        { e: '👕', b: 'GAP', n: '코튼 오버핏 반팔', p: '35,000원', tag: '', q: '여름 루즈핏 반팔' },
+        { e: '🩳', b: "Levi's", n: '미드 와이드 반바지', p: '79,000원', tag: '여름 인기', q: '여름 와이드 반바지' },
+        { e: '👗', b: 'Mango', n: '린넨 캐주얼 원피스', p: '79,000원', tag: '', q: '여름 린넨 원피스 캐주얼' },
+      ],
+      '스포티': [
+        { e: '🩱', b: 'Lululemon', n: '여름 쇼트 레깅스', p: '109,000원', tag: '', q: '여름 쇼트 레깅스' },
+        { e: '👚', b: 'Nike', n: '드라이핏 반팔 탑', p: '49,000원', tag: '여름 추천', q: '여름 스포츠 반팔' },
+        { e: '🩳', b: 'Adidas', n: '트레이닝 반바지', p: '59,000원', tag: '', q: '여름 트레이닝 반바지' },
+      ]
+    },
+    '삼각형': {
+      '발랄': [
+        { e: '👚', b: 'Sandro', n: '오프숄더 러플 블라우스', p: '139,000원', tag: '여름 추천', q: '여름 오프숄더 블라우스' },
+        { e: '🩳', b: 'H&M', n: '블랙 반바지', p: '39,000원', tag: '', q: '여름 블랙 반바지' },
+        { e: '👗', b: 'Zara', n: '미디 플리츠 스커트', p: '65,000원', tag: '', q: '여름 플리츠 스커트' },
+      ],
+      '로맨틱': [
+        { e: '👗', b: '& Other Stories', n: '플로럴 쉬폰 원피스', p: '119,000원', tag: '여름 베스트', q: '여름 플로럴 쉬폰 원피스' },
+        { e: '👚', b: 'Toteme', n: '크로스백 민소매 탑', p: '129,000원', tag: '', q: '여름 크로스 탑' },
+        { e: '👗', b: 'Zara', n: '보디콘 미디 원피스', p: '69,000원', tag: '', q: '여름 미디 원피스' },
+      ],
+      '캐주얼': [
+        { e: '👕', b: 'Acne Studios', n: '스트라이프 반팔 티', p: '129,000원', tag: '', q: '여름 스트라이프 티' },
+        { e: '🩳', b: "Levi's", n: '501 숏 데님', p: '89,000원', tag: '여름 추천', q: '여름 숏 데님' },
+        { e: '👗', b: 'GAP', n: '코튼 민소매 원피스', p: '59,000원', tag: '', q: '여름 민소매 원피스' },
+      ]
+    },
+    '직선형': {
+      '스트리트': [
+        { e: '👕', b: 'Stussy', n: '오버핏 반팔 티', p: '65,000원', tag: '여름 필수', q: '여름 오버핏 반팔' },
+        { e: '🩳', b: 'Dickies', n: '여름 카고 반바지', p: '75,000원', tag: '', q: '여름 카고 반바지' },
+        { e: '👗', b: 'Weekday', n: '슬립 미디 드레스', p: '79,000원', tag: '', q: '여름 슬립 드레스' },
+      ],
+      '미니멀': [
+        { e: '👗', b: 'Toteme', n: '코튼 미디 드레스', p: '229,000원', tag: '여름 베스트', q: '여름 코튼 드레스' },
+        { e: '👚', b: 'COS', n: '린넨 민소매 탑', p: '79,000원', tag: '', q: '여름 린넨 탑' },
+        { e: '👖', b: 'Arket', n: '코튼 와이드 팬츠', p: '109,000원', tag: '', q: '여름 와이드 팬츠' },
+      ],
+      '오피스': [
+        { e: '👗', b: 'Reiss', n: '여름 시프트 드레스', p: '199,000원', tag: '추천', q: '여름 오피스 드레스' },
+        { e: '🧥', b: 'Massimo Dutti', n: '린넨 싱글 재킷', p: '249,000원', tag: '', q: '여름 린넨 재킷' },
+        { e: '👚', b: 'Uniqlo', n: '에어리즘 블라우스', p: '39,000원', tag: '', q: '여름 에어리즘 블라우스' },
+      ]
+    },
+    '둥근형': {
+      '엘레강스': [
+        { e: '👗', b: 'Reformation', n: '여름 V넥 맥시 드레스', p: '179,000원', tag: '여름 추천', q: '여름 V넥 맥시 원피스' },
+        { e: '👚', b: 'Uniqlo', n: '에어리즘 롱 카디건', p: '55,000원', tag: '', q: '여름 에어리즘 가디건' },
+        { e: '🩴', b: 'Mango', n: '플랫 샌들', p: '69,000원', tag: '', q: '여름 플랫 샌들' },
+      ],
+      '캐주얼': [
+        { e: '👗', b: 'Uniqlo', n: '에어리즘 롱 원피스', p: '49,000원', tag: '여름 베스트', q: '여름 에어리즘 원피스' },
+        { e: '👖', b: "Levi's", n: '린넨 블렌드 팬츠', p: '89,000원', tag: '', q: '여름 린넨 팬츠' },
+        { e: '🧥', b: 'H&M', n: '린넨 가디건', p: '49,000원', tag: '', q: '여름 린넨 가디건 롱' },
+      ],
+      '액티브': [
+        { e: '🩱', b: 'Lululemon', n: '여름 쿨 타이츠', p: '129,000원', tag: '여름 추천', q: '여름 쿨 레깅스' },
+        { e: '👚', b: 'Nike', n: '드라이핏 민소매', p: '45,000원', tag: '', q: '여름 스포츠 민소매' },
+        { e: '🩳', b: 'Adidas', n: '에어로레디 반바지', p: '69,000원', tag: '', q: '여름 스포츠 반바지' },
+      ]
+    }
+  },
+  '가을': {
+    '모래시계형': {
+      '페미닌': [
+        { e: '🧥', b: 'Mango', n: '체크 랩 미디 스커트', p: '79,000원', tag: '가을 인기', q: '가을 체크 미디 스커트' },
+        { e: '👚', b: '& Other Stories', n: '버건디 크롭 니트', p: '89,000원', tag: '', q: '가을 크롭 니트 버건디' },
+        { e: '🧥', b: 'Sandro', n: '카멜 벨티드 코트', p: '349,000원', tag: '가을 필수', q: '가을 벨티드 코트' },
+      ],
+      '미니멀': [
+        { e: '🧥', b: 'COS', n: '울 피티드 코트', p: '229,000원', tag: '가을 추천', q: '가을 울 코트 피티드' },
+        { e: '👚', b: 'Arket', n: '메리노 V넥 니트', p: '99,000원', tag: '', q: '가을 메리노 니트' },
+        { e: '👗', b: 'Toteme', n: '코듀로이 미디 스커트', p: '149,000원', tag: '', q: '가을 코듀로이 스커트' },
+      ],
+      '오피스': [
+        { e: '🧥', b: 'Theory', n: '가을 더블 블레이저', p: '269,000원', tag: '', q: '가을 더블 블레이저' },
+        { e: '👗', b: 'Reiss', n: '체크 미디 스커트', p: '169,000원', tag: '추천', q: '가을 체크 스커트 오피스' },
+        { e: '👚', b: 'Equipment', n: '실크 터틀넥', p: '199,000원', tag: '', q: '가을 터틀넥 실크' },
+      ]
+    },
+    '역삼각형': {
+      '미니멀': [
+        { e: '👗', b: 'COS', n: '코듀로이 A라인 스커트', p: '109,000원', tag: '가을 추천', q: '가을 코듀로이 A라인' },
+        { e: '👚', b: 'Uniqlo', n: '메리노 V넥 니트', p: '59,000원', tag: '', q: '가을 메리노 브이넥' },
+        { e: '👖', b: 'Arket', n: '울 와이드 팬츠', p: '139,000원', tag: '', q: '가을 울 와이드 팬츠' },
+      ],
+      '캐주얼': [
+        { e: '🧥', b: 'GAP', n: '오버핏 체크 셔츠', p: '65,000원', tag: '', q: '가을 체크 셔츠' },
+        { e: '👖', b: "Levi's", n: '코듀로이 배기진', p: '109,000원', tag: '가을 인기', q: '가을 코듀로이 팬츠' },
+        { e: '🧥', b: 'Carhartt', n: '가을 캔버스 재킷', p: '149,000원', tag: '', q: '가을 워크 재킷' },
+      ],
+      '스포티': [
+        { e: '🩱', b: 'Lululemon', n: '가을 플리스 레깅스', p: '139,000원', tag: '', q: '가을 플리스 레깅스' },
+        { e: '👚', b: 'Nike', n: '플리스 크롭 집업', p: '79,000원', tag: '가을 추천', q: '가을 플리스 집업' },
+        { e: '🧥', b: 'Adidas', n: '가을 트랙 재킷', p: '99,000원', tag: '', q: '가을 트랙 재킷' },
+      ]
+    },
+    '삼각형': {
+      '발랄': [
+        { e: '👚', b: 'Sandro', n: '퍼프슬리브 니트 탑', p: '159,000원', tag: '가을 추천', q: '가을 퍼프슬리브 니트' },
+        { e: '👖', b: 'H&M', n: '다크 스트레이트 팬츠', p: '59,000원', tag: '', q: '가을 다크 팬츠' },
+        { e: '🧥', b: 'Mango', n: '체크 숏 재킷', p: '119,000원', tag: '', q: '가을 체크 재킷' },
+      ],
+      '로맨틱': [
+        { e: '👗', b: '& Other Stories', n: '플로럴 맥시 원피스', p: '149,000원', tag: '가을 베스트', q: '가을 플로럴 롱 원피스' },
+        { e: '🧥', b: 'Toteme', n: '카멜 숄더 코트', p: '319,000원', tag: '', q: '가을 카멜 코트' },
+        { e: '👚', b: 'Zara', n: '퍼프슬리브 블라우스', p: '79,000원', tag: '', q: '가을 퍼프 블라우스' },
+      ],
+      '캐주얼': [
+        { e: '👕', b: 'Acne Studios', n: '코튼 오버핏 스웨트', p: '149,000원', tag: '', q: '가을 스웨트셔츠' },
+        { e: '👖', b: "Levi's", n: '512 스킨 진', p: '99,000원', tag: '가을 추천', q: '가을 스키니 진' },
+        { e: '🧥', b: 'GAP', n: '인디고 데님 재킷', p: '89,000원', tag: '', q: '가을 데님 재킷' },
+      ]
+    },
+    '직선형': {
+      '스트리트': [
+        { e: '🧥', b: 'Weekday', n: '체크 오버사이즈 블레이저', p: '149,000원', tag: '가을 필수', q: '가을 오버사이즈 블레이저' },
+        { e: '👕', b: 'Stussy', n: '피그먼트 롱슬리브 티', p: '79,000원', tag: '', q: '가을 롱슬리브 티' },
+        { e: '👖', b: 'Dickies', n: '가을 카고 팬츠', p: '89,000원', tag: '', q: '가을 카고 팬츠' },
+      ],
+      '미니멀': [
+        { e: '🧥', b: 'Toteme', n: '오버사이즈 울 코트', p: '359,000원', tag: '가을 베스트', q: '가을 울 오버사이즈 코트' },
+        { e: '👚', b: 'COS', n: '터틀넥 니트', p: '89,000원', tag: '', q: '가을 터틀넥' },
+        { e: '👖', b: 'Arket', n: '울 스트레이트 팬츠', p: '129,000원', tag: '', q: '가을 울 팬츠' },
+      ],
+      '오피스': [
+        { e: '🧥', b: 'Massimo Dutti', n: '가을 더블 코트', p: '329,000원', tag: '', q: '가을 더블 코트' },
+        { e: '👗', b: 'Reiss', n: '체크 벨티드 드레스', p: '239,000원', tag: '추천', q: '가을 체크 드레스' },
+        { e: '👚', b: 'Uniqlo', n: '울 블렌드 터틀넥', p: '59,000원', tag: '', q: '가을 울 터틀넥' },
+      ]
+    },
+    '둥근형': {
+      '엘레강스': [
+        { e: '👗', b: 'Reformation', n: '가을 랩 미디 드레스', p: '189,000원', tag: '가을 추천', q: '가을 랩 원피스' },
+        { e: '🧥', b: 'Uniqlo', n: '울 롱 가디건', p: '79,000원', tag: '', q: '가을 울 가디건 롱' },
+        { e: '👖', b: 'Mango', n: '카멜 와이드 팬츠', p: '89,000원', tag: '', q: '가을 카멜 팬츠' },
+      ],
+      '캐주얼': [
+        { e: '👕', b: 'Uniqlo', n: '플리스 롱 셔츠', p: '59,000원', tag: '가을 베스트', q: '가을 플리스 셔츠' },
+        { e: '👖', b: "Levi's", n: '다크 와이드 진', p: '109,000원', tag: '', q: '가을 다크 와이드 진' },
+        { e: '🧥', b: 'H&M', n: '가을 롱 블레이저', p: '99,000원', tag: '', q: '가을 롱 블레이저' },
+      ],
+      '액티브': [
+        { e: '🩱', b: 'Lululemon', n: '가을 플리스 타이츠', p: '149,000원', tag: '가을 추천', q: '가을 플리스 타이츠' },
+        { e: '👚', b: 'Nike', n: '써마핏 롱슬리브', p: '65,000원', tag: '', q: '가을 써마핏 스포츠' },
+        { e: '🧥', b: 'Adidas', n: '봄가을 트랙 재킷', p: '109,000원', tag: '', q: '가을 트랙 재킷' },
+      ]
+    }
+  },
+  '겨울': {
+    '모래시계형': {
+      '페미닌': [
+        { e: '🧥', b: 'Mango', n: '울 벨티드 롱 코트', p: '189,000원', tag: '겨울 인기', q: '겨울 울 벨티드 롱 코트' },
+        { e: '👚', b: '& Other Stories', n: '캐시미어 크롭 니트', p: '149,000원', tag: '', q: '겨울 캐시미어 니트 크롭' },
+        { e: '👗', b: 'Sandro', n: '니트 미디 원피스', p: '199,000원', tag: '겨울 필수', q: '겨울 니트 원피스' },
+      ],
+      '미니멀': [
+        { e: '🧥', b: 'COS', n: '오버사이즈 캐멀 코트', p: '259,000원', tag: '겨울 추천', q: '겨울 캐멀 코트' },
+        { e: '👚', b: 'Arket', n: '울 터틀넥 니트', p: '119,000원', tag: '', q: '겨울 울 터틀넥' },
+        { e: '👖', b: 'Toteme', n: '울 슬랙스', p: '169,000원', tag: '', q: '겨울 울 슬랙스' },
+      ],
+      '오피스': [
+        { e: '🧥', b: 'Theory', n: '캐시미어 블렌드 코트', p: '389,000원', tag: '', q: '겨울 캐시미어 코트' },
+        { e: '👗', b: 'Reiss', n: '니트 미디 드레스', p: '189,000원', tag: '추천', q: '겨울 니트 원피스 오피스' },
+        { e: '👚', b: 'Equipment', n: '울 터틀넥', p: '219,000원', tag: '', q: '겨울 울 터틀넥 오피스' },
+      ]
+    },
+    '역삼각형': {
+      '미니멀': [
+        { e: '👗', b: 'COS', n: '울 플레어 스커트', p: '129,000원', tag: '겨울 추천', q: '겨울 울 플레어 스커트' },
+        { e: '👚', b: 'Uniqlo', n: '캐시미어 V넥 니트', p: '99,000원', tag: '베스트', q: '겨울 캐시미어 브이넥' },
+        { e: '👖', b: 'Arket', n: '두꺼운 울 와이드 팬츠', p: '159,000원', tag: '', q: '겨울 울 와이드 팬츠' },
+      ],
+      '캐주얼': [
+        { e: '🧥', b: 'GAP', n: '플리스 집업 후드', p: '89,000원', tag: '', q: '겨울 플리스 후드' },
+        { e: '👖', b: "Levi's", n: '두꺼운 배기 진', p: '119,000원', tag: '겨울 인기', q: '겨울 두꺼운 배기 데님' },
+        { e: '🧥', b: 'Carhartt', n: '덕 캔버스 코트', p: '219,000원', tag: '', q: '겨울 워크 코트' },
+      ],
+      '스포티': [
+        { e: '🧥', b: 'Lululemon', n: '다운 조끼', p: '189,000원', tag: '', q: '겨울 다운 조끼' },
+        { e: '👚', b: 'Nike', n: '써마핏 플리스 집업', p: '99,000원', tag: '겨울 추천', q: '겨울 플리스 집업 스포츠' },
+        { e: '👖', b: 'Adidas', n: '겨울 트레이닝 팬츠', p: '79,000원', tag: '', q: '겨울 트레이닝 팬츠' },
+      ]
+    },
+    '삼각형': {
+      '발랄': [
+        { e: '👚', b: 'Sandro', n: '볼드숄더 울 니트', p: '189,000원', tag: '겨울 추천', q: '겨울 볼드숄더 니트' },
+        { e: '👖', b: 'H&M', n: '다크 스킨 진', p: '59,000원', tag: '', q: '겨울 스킨 팬츠' },
+        { e: '🧥', b: 'Mango', n: '숏 패딩 재킷', p: '139,000원', tag: '', q: '겨울 숏 패딩' },
+      ],
+      '로맨틱': [
+        { e: '🧥', b: '& Other Stories', n: '울 버건디 롱 코트', p: '289,000원', tag: '겨울 베스트', q: '겨울 버건디 울 코트' },
+        { e: '👚', b: 'Toteme', n: '퍼프슬리브 울 니트', p: '229,000원', tag: '', q: '겨울 퍼프 니트' },
+        { e: '👗', b: 'Zara', n: '니트 미디 드레스', p: '89,000원', tag: '', q: '겨울 니트 원피스' },
+      ],
+      '캐주얼': [
+        { e: '👕', b: 'Acne Studios', n: '오버핏 울 스웨터', p: '179,000원', tag: '', q: '겨울 오버핏 울 스웨터' },
+        { e: '👖', b: "Levi's", n: '505 스트레이트 진', p: '109,000원', tag: '겨울 추천', q: '겨울 스트레이트 진' },
+        { e: '🧥', b: 'GAP', n: '쉐르파 안감 재킷', p: '119,000원', tag: '', q: '겨울 쉐르파 재킷' },
+      ]
+    },
+    '직선형': {
+      '스트리트': [
+        { e: '🧥', b: 'Weekday', n: '롱 패딩 코트', p: '189,000원', tag: '겨울 필수', q: '겨울 롱 패딩 코트' },
+        { e: '👕', b: 'Stussy', n: '두꺼운 크루넥 스웨트', p: '99,000원', tag: '', q: '겨울 크루넥 스웨트' },
+        { e: '👖', b: 'Dickies', n: '두꺼운 카고 팬츠', p: '99,000원', tag: '', q: '겨울 카고 두꺼운' },
+      ],
+      '미니멀': [
+        { e: '🧥', b: 'Toteme', n: '오버사이즈 울 롱 코트', p: '389,000원', tag: '겨울 베스트', q: '겨울 울 오버사이즈 롱코트' },
+        { e: '👚', b: 'COS', n: '캐시미어 터틀넥', p: '149,000원', tag: '', q: '겨울 캐시미어 터틀넥' },
+        { e: '👖', b: 'Arket', n: '두꺼운 스트레이트 팬츠', p: '139,000원', tag: '', q: '겨울 두꺼운 팬츠' },
+      ],
+      '오피스': [
+        { e: '🧥', b: 'Massimo Dutti', n: '캐시미어 더블 코트', p: '449,000원', tag: '', q: '겨울 캐시미어 더블 코트' },
+        { e: '👗', b: 'Reiss', n: '니트 미디 드레스', p: '219,000원', tag: '추천', q: '겨울 니트 드레스 오피스' },
+        { e: '👚', b: 'Uniqlo', n: '히트텍 터틀넥', p: '39,000원', tag: '', q: '겨울 히트텍 터틀넥' },
+      ]
+    },
+    '둥근형': {
+      '엘레강스': [
+        { e: '🧥', b: 'Reformation', n: '울 V넥 랩 원피스', p: '219,000원', tag: '겨울 추천', q: '겨울 울 랩 원피스' },
+        { e: '🧥', b: 'Uniqlo', n: '캐시미어 롱 가디건', p: '99,000원', tag: '', q: '겨울 캐시미어 가디건 롱' },
+        { e: '👢', b: 'Mango', n: '앵클 부츠', p: '129,000원', tag: '', q: '겨울 앵클 부츠' },
+      ],
+      '캐주얼': [
+        { e: '👕', b: 'Uniqlo', n: '히트텍 롱 티', p: '29,000원', tag: '겨울 베스트', q: '겨울 히트텍 롱티' },
+        { e: '👖', b: "Levi's", n: '두꺼운 와이드 진', p: '119,000원', tag: '', q: '겨울 두꺼운 와이드 진' },
+        { e: '🧥', b: 'H&M', n: '오버사이즈 울 코트', p: '159,000원', tag: '', q: '겨울 오버사이즈 울 코트' },
+      ],
+      '액티브': [
+        { e: '🧥', b: 'Lululemon', n: '겨울 다운 자켓', p: '259,000원', tag: '겨울 추천', q: '겨울 다운 자켓 스포츠' },
+        { e: '👚', b: 'Nike', n: '써마핏 롱슬리브 탑', p: '69,000원', tag: '', q: '겨울 써마핏 롱슬리브' },
+        { e: '👖', b: 'Adidas', n: '겨울 타이츠 팬츠', p: '89,000원', tag: '', q: '겨울 스포츠 타이츠' },
+      ]
+    }
+  }
+};
+
+// ── 추천 이유 & 스타일 포인트 ──
+const STYLE_REASON = {
+  '모래시계형': {
+    '페미닌': {
+      reason: '모래시계 체형은 어깨와 힙의 너비가 비슷하고 허리가 뚜렷하게 들어가 있어요. 페미닌 스타일은 이 S라인을 가장 자연스럽게 드러내줘요. 허리를 강조하는 핏만 선택해도 완성도 높은 룩이 만들어져요.',
+      dos: ['랩 드레스·타이 블라우스로 허리 라인 강조', '하이웨이스트 스커트·팬츠로 상하 비율 UP', 'V넥·스쿠프넥으로 목선 길어 보이게', '크롭 상의 + 하이웨이스트 하의 조합'],
+      donts: ['허리 가리는 롱 박시 상의', '스퀘어넥 단독 착용', '허리 없는 텐트형 원피스'],
+      colors: ['#E8D5C4', '#C9A882', '#8B6A4F', '#3D2B1F'],
+      colorNames: ['아이보리', '카멜', '브라운', '다크브라운'],
+      colorMood: '따뜻하고 풍성한 어스톤',
+      formula: '크롭 니트 + 하이웨이스트 미디 스커트 + 앵클 부츠',
+      fabric: '실크, 저지, 리브 니트 — 몸에 자연스럽게 붙는 소재',
+      accent: '벨트, 타이 디테일, 허리 버클'
+    },
+    '미니멀': {
+      reason: '모래시계 체형에 미니멀 스타일을 더하면 과장 없이 체형 자체가 빛나요. 단순한 라인과 좋은 소재 하나만으로 세련미를 완성할 수 있어요.',
+      dos: ['피티드 실루엣으로 곡선 그대로 살리기', '단색·모노톤으로 실루엣 집중', '고퀄리티 소재로 텍스처 포인트', '심플한 네크라인으로 깔끔하게'],
+      donts: ['과한 프린트·패턴', '레이어링 과다', '형태 없는 오버핏'],
+      colors: ['#F5F0EB', '#C8C0B4', '#7A7268', '#2C2825'],
+      colorNames: ['크림', '그레이지', '웜그레이', '차콜'],
+      colorMood: '정제된 뉴트럴 톤',
+      formula: '리브 니트 + 슬림 팬츠 + 뮬',
+      fabric: '실크, 울, 카시미어 — 드레이프가 좋은 고급 소재',
+      accent: '시계, 골드 링, 미니 가죽 백'
+    },
+    '오피스': {
+      reason: '모래시계 체형에 테일러드 핏은 가장 강력한 조합이에요. 전문적이고 당당한 인상을 주면서도 여성스러움을 잃지 않아요.',
+      dos: ['핏 블레이저로 어깨 라인과 허리 동시에 정리', '펜슬·미디 스커트로 하체 라인 우아하게', '실크 블라우스로 고급스러운 질감', '허리 벨트로 재킷 안 실루엣 잡기'],
+      donts: ['오버사이즈 정장', '너무 짧은 미니 스커트', '과한 액세서리 레이어링'],
+      colors: ['#1A1A2E', '#2C3E50', '#8B7355', '#D4C5A9'],
+      colorNames: ['네이비', '차콜', '카멜', '베이지'],
+      colorMood: '클래식하고 신뢰감 있는 컬러',
+      formula: '테일러드 블레이저 + 펜슬 스커트 + 힐 또는 로퍼',
+      fabric: '울 블렌드, 코튼 트윌, 실크 — 형태감 있는 소재',
+      accent: '진주 귀걸이, 구조적인 가죽 백, 시계'
+    }
+  },
+  '역삼각형': {
+    '미니멀': {
+      reason: '역삼각형 체형은 어깨가 넓고 하체가 슬림해요. 미니멀 스타일로 상체를 단순하게 유지하고 하체에 볼륨을 더하면 자연스러운 밸런스가 만들어져요.',
+      dos: ['A라인·플레어 하의로 힙라인 볼륨감 추가', 'V넥·U넥 상의로 어깨 라인 부드럽게', '다크 상의 + 밝은 하의로 시선 분산', '와이드 팬츠로 하체 볼륨 연출'],
+      donts: ['어깨 패드 있는 구조적 재킷', '보트넥·오프숄더 상의', '상체만 강조하는 밝은 상의+다크 하의', '타이트 미니스커트'],
+      colors: ['#4A90D9', '#2C5F8A', '#E8E0D0', '#8B9467'],
+      colorNames: ['블루', '네이비', '오트밀', '세이지'],
+      colorMood: '상체는 차분하게, 하체는 포인트 컬러로',
+      formula: 'V넥 슬림 탑 + A라인 미디 스커트 + 플랫 슈즈',
+      fabric: '소프트 저지, 린넨, 플리츠 — 하체에 자연스러운 볼륨감',
+      accent: '하의 포인트 컬러, 레이어드 목걸이, 숄더백'
+    },
+    '캐주얼': {
+      reason: '역삼각형의 탄탄한 상체를 활용해 자연스럽고 편안한 캐주얼 룩을 완성해요. 하체에 볼륨을 더하면서도 편안함을 잃지 않아요.',
+      dos: ['루즈핏 상의로 어깨 라인 자연스럽게', '배기·와이드 데님으로 하체 볼륨감', '레이어링으로 전체 실루엣 풍성하게', '카고 팬츠로 하체 포인트'],
+      donts: ['타이트한 민소매 탑 단독', '짧은 상의 + 타이트 하의', '어깨 강조 프린트'],
+      colors: ['#6B7280', '#374151', '#D1D5DB', '#9CA3AF'],
+      colorNames: ['그레이', '차콜', '라이트그레이', '미디엄그레이'],
+      colorMood: '무채색 베이스에 포인트 하의',
+      formula: '오버핏 티셔츠 + 배기 데님 + 스니커즈',
+      fabric: '코튼, 데님, 캔버스 — 하체에 적당한 무게감',
+      accent: '캡 모자, 크로스백, 청키 스니커즈'
+    },
+    '스포티': {
+      reason: '역삼각형 체형에 스포티 스타일이 가장 잘 어울려요. 탄탄한 상체를 자신감 있게 드러내고 하체를 보완해줘요.',
+      dos: ['크롭 탑·스포츠 브라로 허리 라인 드러내기', '하이웨이스트 레깅스로 힙 볼륨 강조', '와이드 트레이닝 팬츠로 하체 볼륨 연출', '오버사이즈 후드로 어깨 자연스럽게'],
+      donts: ['어깨 강조 레이서백 단독', '하체를 더 슬림하게 하는 스키니 레깅스만', '어깨에 밝은 색 그래픽'],
+      colors: ['#000000', '#FFFFFF', '#DC2626', '#2563EB'],
+      colorNames: ['블랙', '화이트', '레드', '블루'],
+      colorMood: '스포티한 컬러 블로킹',
+      formula: '크롭 스포츠 탑 + 하이웨이스트 와이드 트레이닝 팬츠',
+      fabric: '스판덱스, 드라이핏, 플리스 — 기능성 소재',
+      accent: '스포츠 소크, 캡, 미니 크로스 파우치'
+    }
+  },
+  '삼각형': {
+    '발랄': {
+      reason: '삼각형 체형은 하체가 발달해 있고 어깨가 좁아요. 발랄한 스타일로 상체에 포인트를 주면 자연스럽게 시선이 위로 올라가요.',
+      dos: ['퍼프슬리브·러플로 어깨 볼륨 UP', '밝은 색·프린트는 반드시 상의에', '오프숄더로 어깨 라인 드러내기', '볼드한 네크라인으로 상체 포인트'],
+      donts: ['밝은 색 와이드 하의', '볼드 프린트 하의', '어깨 좁아 보이는 V넥 단독', '타이트 힙라인 스커트'],
+      colors: ['#F472B6', '#FB923C', '#FBBF24', '#34D399'],
+      colorNames: ['핑크', '오렌지', '옐로우', '민트'],
+      colorMood: '상의는 비비드·파스텔, 하의는 다크 계열',
+      formula: '퍼프슬리브 블라우스 + 다크 스트레이트 팬츠 + 힐',
+      fabric: '코튼 보일, 쉬폰, 리넨 — 상의에 볼륨감 주는 소재',
+      accent: '볼드 귀걸이, 와이드 숄더백, 목걸이'
+    },
+    '로맨틱': {
+      reason: '부드러운 소재와 플로럴 패턴이 하체 볼륨을 자연스럽게 감춰주면서 전체적으로 여성스러운 실루엣을 만들어줘요.',
+      dos: ['퍼프슬리브·보트넥으로 어깨 강조', '플로우·쉬폰 소재 하의로 하체 커버', '플로럴·도트 패턴은 상의에', '허리 벨트로 상하 비율 균형'],
+      donts: ['하체 강조하는 타이트 스커트', '민무늬 어두운 상의만', '어깨 좁아 보이는 홀터넥'],
+      colors: ['#FECDD3', '#FCA5A5', '#C084FC', '#86EFAC'],
+      colorNames: ['로즈', '코랄', '라벤더', '세이지'],
+      colorMood: '파스텔·플로럴 여성스러운 컬러',
+      formula: '퍼프슬리브 플로럴 블라우스 + 다크 플레어 스커트',
+      fabric: '쉬폰, 오건자, 레이스 — 상의에 볼륨, 하의에 드레이프',
+      accent: '리본 헤어밴드, 미니 핸드백, 스트랩 힐'
+    },
+    '캐주얼': {
+      reason: '상체에 자연스러운 볼륨과 포인트를 주면서 하체는 심플하게 정리하면, 편안하면서도 균형 잡힌 캐주얼 룩이 완성돼요.',
+      dos: ['그래픽·스트라이프 상의로 시선 위로', '데님 재킷으로 어깨 볼륨 추가', '하체는 슬림·스트레이트로 심플하게', '레이어드 상의로 상체 풍성하게'],
+      donts: ['밝은 색 하의 + 심플 상의', '힙을 강조하는 타이트 스커트', '어깨 드러나는 오프숄더 단독'],
+      colors: ['#1F2937', '#3B82F6', '#F9FAFB', '#6B7280'],
+      colorNames: ['블랙', '블루', '화이트', '그레이'],
+      colorMood: '캐주얼 블루·블랙 베이스',
+      formula: '그래픽 오버핏 티 + 블랙 스트레이트 진 + 스니커즈',
+      fabric: '코튼, 데님, 스웻 — 편안하고 내구성 있는 소재',
+      accent: '캡 모자, 백팩, 청키 스니커즈'
+    }
+  },
+  '직선형': {
+    '스트리트': {
+      reason: '직선형 체형은 어깨·허리·힙의 라인이 균등해요. 레이어링과 볼드한 실루엣으로 볼륨감을 더하면 가장 트렌디한 스트리트 룩이 완성돼요.',
+      dos: ['오버사이즈 아우터로 상체 볼륨감', '크롭 + 하이웨이스트 조합으로 허리 연출', '카고·와이드 팬츠로 하체 볼륨', '텍스처·그래픽으로 입체감 추가'],
+      donts: ['너무 타이트하게만 입기', '허리 없는 단순 미니 원피스', '단색 심플 세트업만'],
+      colors: ['#111827', '#1F2937', '#374151', '#6B7280'],
+      colorNames: ['블랙', '차콜', '다크그레이', '그레이'],
+      colorMood: '다크 무채색 + 포인트 컬러 한 가지',
+      formula: '그래픽 크롭 티 + 카고 팬츠 + 오버사이즈 코트 + 스니커즈',
+      fabric: '코튼, 데님, 나일론, 캔버스 — 구조감 있는 소재',
+      accent: '캡, 청키 체인 백, 볼드 스니커즈, 비니'
+    },
+    '미니멀': {
+      reason: '직선형의 깔끔한 세로 라인이 미니멀 스타일과 최고로 잘 어울려요. 군더더기 없는 실루엣으로 자연스러운 세련미를 연출해요.',
+      dos: ['컬럼·시프트 드레스로 세로 라인 강조', '단색 레이어링으로 깊이감 표현', '스트럭처드 소재로 형태감 부여', '벨트로 허리 라인 한 번씩 잡아주기'],
+      donts: ['형태 없는 오버핏만', '가로선·볼드 패턴', '너무 많은 레이어링'],
+      colors: ['#F9FAFB', '#E5E7EB', '#6B7280', '#111827'],
+      colorNames: ['화이트', '라이트그레이', '그레이', '블랙'],
+      colorMood: '완전한 모노크롬 또는 뉴트럴 톤온톤',
+      formula: '울 터틀넥 + 스트레이트 와이드 팬츠 + 로퍼',
+      fabric: '울, 코튼 트윌, 실크 — 형태가 살아있는 소재',
+      accent: '심플 골드 귀걸이, 스트럭처드 가죽 백, 미니멀 시계'
+    },
+    '오피스': {
+      reason: '직선형 체형에 테일러드 아이템을 활용하면 가장 단정하고 전문적인 인상을 줄 수 있어요. 구조적인 실루엣이 존재감을 높여줘요.',
+      dos: ['더블브레스트 코트·재킷으로 상체 볼륨', '벨티드 원피스·코트로 허리 라인 연출', '스트라이프·체크로 시각적 볼륨 추가', '세로 스티치·솔기로 라인 강조'],
+      donts: ['너무 박시한 정장', '형태 없는 니트 단독', '과한 프린트'],
+      colors: ['#1E3A5F', '#2D4A7A', '#8B7355', '#C8B89A'],
+      colorNames: ['딥네이비', '네이비', '카멜', '베이지'],
+      colorMood: '클래식 오피스 네이비·뉴트럴',
+      formula: '더블브레스트 블레이저 + 벨티드 팬츠 + 힐 로퍼',
+      fabric: '울 블렌드, 폴리 혼방, 코튼 포플린 — 구조감 있는 소재',
+      accent: '진주 주얼리, 스카프, 구조적 서류 가방'
+    }
+  },
+  '둥근형': {
+    '엘레강스': {
+      reason: '둥근형 체형은 전체적으로 부드러운 곡선을 가지고 있어요. 우아한 V넥과 세로 라인을 활용하면 자연스럽게 슬림하고 고급스러운 실루엣이 만들어져요.',
+      dos: ['V넥·딥넥으로 목선 길어 보이는 효과', '다크 컬러 베이스로 전체 슬림하게', '롱 가디건·롱 코트로 세로 라인 강조', 'A라인으로 실루엣 자연스럽게 정리'],
+      donts: ['가로선·볼드 체크 패턴', '타이트한 원피스·상의', '짧은 재킷 + 넓은 팬츠', '과한 레이어링'],
+      colors: ['#1F2937', '#374151', '#065F46', '#7C2D12'],
+      colorNames: ['블랙', '차콜', '다크그린', '버건디'],
+      colorMood: '깊고 진한 다크 컬러 베이스',
+      formula: 'V넥 롱 원피스 + 롱 가디건 + 슬링백',
+      fabric: '플로우 소재, 드레이프 원단, 실크 — 자연스럽게 떨어지는 소재',
+      accent: 'V자 목걸이, 롱 스카프, 클러치'
+    },
+    '캐주얼': {
+      reason: '세로 라인을 강조하는 아이템을 기본으로 하면, 편안하면서도 자연스럽게 슬림해 보이는 캐주얼 룩을 완성할 수 있어요.',
+      dos: ['롱 셔츠·롱 재킷으로 세로 라인 연출', '다크 와이드·스트레이트 팬츠로 하체 정리', '심플한 단색·세로 줄무늬 선택', '하이웨이스트로 허리 라인 잡기'],
+      donts: ['허리 없는 텐트형 상의', '가로줄 티셔츠', '짧고 품 넓은 재킷'],
+      colors: ['#111827', '#1F2937', '#0F4C81', '#4B5563'],
+      colorNames: ['블랙', '다크네이비', '블루', '슬레이트'],
+      colorMood: '다크 베이스 + 세로 라인 패턴',
+      formula: '루즈 롱 셔츠 + 다크 와이드 진 + 스니커즈',
+      fabric: '코튼, 린넨, 데님 — 너무 붙지 않는 적당한 두께',
+      accent: '미니 크로스백, 캡, 화이트 스니커즈'
+    },
+    '액티브': {
+      reason: '하이웨이스트로 허리 라인을 잡고 롱라인 탑으로 상체를 자연스럽게 커버하면, 활동적이고 자신감 있는 룩이 완성돼요.',
+      dos: ['하이웨이스트 레깅스로 허리·다리 라인', '롱 스포츠 탑·롱 래쉬가드로 상체 커버', '단색 또는 세로 패턴 스포츠웨어', '다크 컬러 하의로 하체 정리'],
+      donts: ['짧은 탑 + 하이웨이스트 레깅스만', '밝은 색 하의', '가로 줄무늬 스포츠웨어'],
+      colors: ['#111827', '#1D4ED8', '#6D28D9', '#059669'],
+      colorNames: ['블랙', '블루', '퍼플', '그린'],
+      colorMood: '기능적인 다크 컬러 + 포인트 한 가지',
+      formula: '롱 스포츠 탑 + 하이웨이스트 블랙 레깅스 + 러닝화',
+      fabric: '스판덱스, 쿨맥스, 드라이핏 — 기능성 + 압박감',
+      accent: '스포츠 밴드, 미니 파우치, 기능성 러닝화'
+    }
+  }
+};
+
+// 아이템 카테고리 분류 (이모지 기반)
+const TOP_EMOJIS = new Set(['👚','👕','🩱','🎽']);
+const BOTTOM_EMOJIS = new Set(['👖','🩳','🩴','👢']);
+const OUTER_EMOJIS = new Set(['🧥']);
+const DRESS_EMOJIS = new Set(['👗']);
+
+function classifyItem(item) {
+  if (OUTER_EMOJIS.has(item.e)) return 'top'; // 아우터는 상의 그룹
+  if (TOP_EMOJIS.has(item.e)) return 'top';
+  if (DRESS_EMOJIS.has(item.e)) return 'bottom'; // 원피스는 하의 그룹
+  if (BOTTOM_EMOJIS.has(item.e)) return 'bottom';
+  return 'top';
+}
+
+function switchSeason(season) {
+  selectedSeason = season;
+  document.querySelectorAll('.season-card').forEach(t => {
+    t.classList.toggle('active', t.dataset.season === season);
+  });
+  renderItemGrid();
+  renderSeasonBadge();
+}
+
+function renderSeasonBadge() {
+  const s = SEASON_META[selectedSeason];
+  document.getElementById('season-badge').innerHTML =
+    `<strong style="color:var(--black);">${s.emoji} ${s.label}</strong> &nbsp;—&nbsp; ${s.colors} · ${s.fabrics}<br><span style="color:var(--gray-400);font-size:11px;">기온: ${s.temp}</span>`;
+}
+
+function getSeasonItems() {
+  const mapped = KIBBE_MAP[selectedBody] || selectedBody;
+  const seasonData = SEASON_ITEMS[selectedSeason];
+  if (seasonData?.[mapped]?.[selectedStyle]) return seasonData[mapped][selectedStyle];
+  return DATA[mapped]?.styles[selectedStyle]?.items || [];
+}
+
+function getSeasonSearchQ() {
+  const mapped = KIBBE_MAP[selectedBody] || selectedBody;
+  const s = SEASON_META[selectedSeason];
+  const base = DATA[mapped]?.styles[selectedStyle]?.searchQ || '';
+  return base + s.suffix;
+}
+
+function renderItemGrid() {
+  const platformGroup = getPlatformGroup();
+  const firstPlatform = PLATFORMS[platformGroup].list[0];
+  const items = getSeasonItems();
+
+  const tops = items.filter(it => classifyItem(it) === 'top');
+  const bottoms = items.filter(it => classifyItem(it) === 'bottom');
+
+  // 상의 없으면 전체를 상의로
+  const topList = tops.length > 0 ? tops : items;
+  const bottomList = bottoms.length > 0 ? bottoms : [];
+
+  function cardHtml(it) {
+    return `
+      <a class="item-card" href="${firstPlatform.searchBase}${encodeURIComponent(it.q)}" target="_blank" rel="noopener">
+        <div class="item-thumb">
+          ${it.tag ? `<span class="item-badge">${it.tag}</span>` : ''}
+          <span style="font-size:44px;">${it.e}</span>
+        </div>
+        <div class="item-info">
+          <p class="item-brand">${it.b}</p>
+          <p class="item-name">${it.n}</p>
+          <p class="item-price">${it.p}</p>
+        </div>
+      </a>`;
+  }
+
+  document.getElementById('item-top').innerHTML = topList.map(cardHtml).join('');
+  document.getElementById('item-bottom').innerHTML = bottomList.length
+    ? bottomList.map(cardHtml).join('')
+    : `<p style="font-size:12px;color:var(--gray-400);padding:0.5rem 0;">이 스타일은 상의 위주로 구성되어 있어요</p>`;
+}
+
+function buildStep3() {
+  document.getElementById('shop-title').textContent = selectedBody + ' · ' + selectedStyle;
+
+  // 추천 이유 & 스타일 가이드
+  const mapped = KIBBE_MAP[selectedBody] || selectedBody;
+  const reason = STYLE_REASON[mapped]?.[selectedStyle];
+  if (reason) {
+    document.getElementById('shop-reason').textContent = reason.reason;
+    document.getElementById('style-point-box').innerHTML = `
+      <div class="guide-section">
+        <p class="guide-label">✓ 이렇게 입어보세요</p>
+        <div class="guide-row">
+          ${reason.dos.map(d => `<span class="guide-chip-do">${d}</span>`).join('')}
+        </div>
+      </div>
+      <div class="guide-section" style="margin-top:12px;">
+        <p class="guide-label">✕ 피하면 좋아요</p>
+        <div class="guide-row">
+          ${reason.donts.map(d => `<span class="guide-chip-dont">${d}</span>`).join('')}
+        </div>
+      </div>
+      <div class="guide-section" style="margin-top:14px;">
+        <p class="guide-label">추천 컬러 팔레트</p>
+        <div class="color-swatch-row">
+          ${reason.colors.map((c,i) => `
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div class="color-swatch" style="background:${c};"></div>
+              <span style="font-size:10px;color:var(--gray-600);">${reason.colorNames[i]}</span>
+            </div>`).join('')}
+          <span style="font-size:11px;color:var(--gray-400);margin-left:4px;">${reason.colorMood}</span>
+        </div>
+      </div>
+      <div class="guide-section" style="margin-top:14px;">
+        <p class="guide-label">오늘의 코디 공식</p>
+        <div class="formula-box">
+          <p class="formula-text">${reason.formula}</p>
+        </div>
+      </div>
+      <div class="detail-grid" style="margin-top:10px;">
+        <div class="detail-mini-box">
+          <p class="detail-mini-label">추천 소재</p>
+          <p class="detail-mini-val">${reason.fabric}</p>
+        </div>
+        <div class="detail-mini-box">
+          <p class="detail-mini-label">포인트 아이템</p>
+          <p class="detail-mini-val">${reason.accent}</p>
+        </div>
+      </div>
+    `;
+  }
+
+  // 계절 탭 초기화
+  document.querySelectorAll('.season-card').forEach(t => {
+    t.classList.toggle('active', t.dataset.season === selectedSeason);
+  });
+  renderSeasonBadge();
+  renderItemGrid();
+
+  // 20대 토글
+  let toggleHtml = '';
+  if (selectedAge === '20대') {
+    toggleHtml = `
+      <div style="display:flex;gap:6px;margin-bottom:0.75rem;">
+        <button onclick="switchAge20('초반')"
+          style="padding:7px 18px;font-size:11px;font-family:'Pretendard',sans-serif;cursor:pointer;border:0.5px solid var(--gray-200);background:${selectedAge20==='초반'?'var(--black)':'transparent'};color:${selectedAge20==='초반'?'var(--white)':'var(--gray-600)'};">
+          20대 초반
+        </button>
+        <button onclick="switchAge20('후반')"
+          style="padding:7px 18px;font-size:11px;font-family:'Pretendard',sans-serif;cursor:pointer;border:0.5px solid var(--gray-200);background:${selectedAge20==='후반'?'var(--black)':'transparent'};color:${selectedAge20==='후반'?'var(--white)':'var(--gray-600)'};">
+          20대 후반
+        </button>
+      </div>`;
+  }
+
+  const platformData = PLATFORMS[getPlatformGroup()];
+  const seasonQ = getSeasonSearchQ();
+
+  document.getElementById('platform-desc').innerHTML = toggleHtml + `<span style="color:var(--gray-600);">${platformData.desc}</span>`;
+
+  const cards = document.getElementById('platform-cards');
+  cards.style.gridTemplateColumns = platformData.list.length <= 2 ? '1fr 1fr' : '1fr';
+  cards.innerHTML = platformData.list.map(p => `
+    <a href="${p.searchBase}${encodeURIComponent(seasonQ)}" target="_blank" rel="noopener"
+       style="display:flex;align-items:center;gap:14px;padding:15px 18px;border:0.5px solid var(--gray-200);text-decoration:none;color:inherit;transition:border-color 0.2s,background 0.2s;"
+       onmouseover="this.style.borderColor='var(--black)';this.style.background='var(--gray-50)'"
+       onmouseout="this.style.borderColor='var(--gray-200)';this.style.background='transparent'">
+      <div style="width:38px;height:38px;border-radius:10px;background:${p.color};display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">${p.emoji}</div>
+      <div style="flex:1;min-width:0;">
+        <p style="font-size:13px;font-weight:600;color:var(--black);margin-bottom:2px;">${p.name}</p>
+        <p style="font-size:11px;color:var(--gray-600);">${p.slogan}</p>
+      </div>
+      <span style="font-size:13px;color:var(--gray-400);">→</span>
+    </a>
+  `).join('');
+}
+
+function switchAge20(half) {
+  selectedAge20 = half;
+  buildStep3();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+</script>
+</body>
+</html>
